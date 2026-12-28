@@ -5,12 +5,6 @@ On joue, on enregistre en pistes superposées et on repart avec un fichier MIDI 
 
 Tout tient dans `index.html`. Les sons sont calculés par la page : aucun échantillon, aucune bibliothèque, aucune connexion nécessaire.
 
-## Mettre en ligne avec GitHub Pages
-
-1. Créer un dépôt sur GitHub et y déposer `index.html` et `README.md`.
-2. Dans le dépôt : **Settings > Pages**, choisir la branche `main` et le dossier `/ (root)`, puis **Save**.
-3. Après une minute ou deux, la page est à l'adresse `https://votre-nom.github.io/nom-du-depot/`.
-
 ## Jouer
 
 | | |
