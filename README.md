@@ -5,6 +5,8 @@ On joue, on enregistre en pistes superposées et on repart avec un fichier MIDI 
 
 Tout tient dans `index.html`. Les sons sont calculés par la page : aucun échantillon, aucune bibliothèque, aucune connexion nécessaire.
 
+Réalisé avec Claude Opus 5.6 le 28/12/2026
+
 ## Jouer
 
 | | |
