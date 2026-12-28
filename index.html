@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aulos, clavier antique</title>
+<meta name="description" content="Clavier de flûtes anciennes, d'instruments graves et de percussions tribales, avec enregistrement MIDI.">
+<style>
+:root{--fond:#231f29;--pan:#2e2936;--bt:#40384a;--bth:#51475d;--trou:#1b1820;--txt:#f2e9dc;--or:#e3b34c;--coul:#6cc4a1}
+:root{--doux:#b9aea2}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fond);color:var(--txt);font:15px/1.4 "Segoe UI",system-ui,sans-serif;padding:14px 16px 24px}
+main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#p1{grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font:400 30px/1 "Palatino Linotype",Palatino,Georgia,serif;color:var(--or);margin:0 10px 0 0}
+button,select,input[type=number]{font:inherit;color:var(--txt);background:var(--bt);border:0;border-radius:7px;min-height:40px;padding:0 13px}
+button{cursor:pointer}button:hover{background:var(--bth)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:#6a5d76}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+input[type=number]{width:74px;background:var(--trou)}
+input[type=range]{accent-color:var(--or);height:30px;min-width:60px}
+label{display:inline-flex;align-items:center;gap:8px;color:var(--doux)}
+label select,label input{color:var(--txt)}
+.rang{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.or{background:var(--or);color:#1b1820}.or:hover{background:#f0c667}
+.vert{background:#6cc4a1;color:#1b1820;min-width:92px}.vert:hover{background:#85d6b5}
+.rouge{background:#d8434f;color:#fff;min-width:122px}.rouge:hover{background:#e65b66}
+#etat{margin-left:auto;color:var(--doux);min-height:21px}
+#temps{display:inline-flex;gap:6px}#temps i{width:12px;height:12px;border-radius:50%;background:var(--bt)}#temps i.on{background:#6cc4a1}#temps i.on:first-child{background:var(--or)}
+#choix{display:grid;gap:8px;background:var(--pan);border-radius:10px;padding:10px 12px}
+#insts{display:grid;gap:7px}#insts div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#insts small{color:var(--doux);flex:0 0 150px;font-size:14px}
+#insts button{min-height:36px;padding:0 11px;box-shadow:inset 0 -3px 0 var(--c)}#insts button[aria-pressed=true]{background:var(--c);color:#1b1820}
+.piste select{min-height:36px;font-weight:600;max-width:100%}
+#scene{background:var(--trou);border-radius:10px;overflow:hidden}
+#pluie{display:block;width:100%;height:190px}
+#clavier{position:relative;height:210px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.t{position:absolute;top:0;bottom:0;background:linear-gradient(#ddd0bb,#f6eddd);border-radius:0 0 7px 7px;box-shadow:inset 0 0 0 1px #1b1820;color:#5b4d3f;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;font-size:13px;pointer-events:none}
+.t.n{bottom:38%;z-index:2;background:linear-gradient(#17131b,#3b3142);color:#cfc3b4;border-radius:0 0 5px 5px}
+.t kbd{font:600 13px "Segoe UI",sans-serif;opacity:.75;margin-bottom:4px}
+.t.g::before{content:"";width:8px;height:8px;border-radius:50%;background:#a8641f;margin-bottom:6px}
+.t.n.g::before{background:var(--or)}
+.t.on{background:linear-gradient(color-mix(in srgb,var(--c) 45%,#1b1820),var(--c));color:#1b1820}
+.t.on.live{box-shadow:inset 0 0 0 1px #1b1820,inset 0 -5px 0 #fff}
+#pads{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+#pads button{min-height:58px;padding:4px;background:color-mix(in srgb,#d65a6f 38%,var(--fond));line-height:1.2;touch-action:none;user-select:none;-webkit-user-select:none}
+#pads button.on{background:#ee8394;color:#1b1820}
+#pads small{display:block;opacity:.75}
+#pistes{display:grid;gap:7px}
+.piste{display:flex;align-items:center;gap:10px;background:var(--pan);border-radius:8px;padding:6px 10px;border-left:6px solid var(--c)}
+.piste b{flex:1 1 150px;font-weight:600;overflow-wrap:anywhere}.piste small{color:var(--doux);font-weight:400;margin-left:6px}
+.piste button{min-height:36px;padding:0 11px}.piste input{flex:0 1 180px}
+h2{font-size:17px;margin:6px 0 0;font-weight:600}
+.note{color:var(--doux);margin:0}
+#sfxb{display:flex;flex-wrap:wrap;gap:8px}#sfxb button{color:#1b1820;min-height:52px;min-width:112px}#sfxb button:hover{filter:brightness(1.12)}
+#onde{width:100%;height:170px;background:var(--trou);border-radius:10px;display:block}
+#regl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:4px 26px}
+#regl label{display:grid;grid-template-columns:130px 1fr}
+@media(max-width:720px){#haut{order:-2}#scene,#pads{order:-1}#insts small{flex-basis:100%}label{flex-wrap:nowrap;min-width:0}label select{min-width:0;flex:0 1 auto}.t{line-height:1.1;text-align:center}body{padding:10px}#pads{grid-template-columns:repeat(4,1fr)}#pluie{height:120px}#clavier{height:185px;margin:0}.t{font-size:10px}.t kbd{display:none}#etat{margin-left:0;width:100%}.piste{flex-wrap:wrap}.rang{gap:10px}}
+@media(pointer:coarse){.t kbd,#pads small{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Aulos</h1>
+  <button id="og1" aria-pressed="true">Clavier</button><button id="og2" aria-pressed="false">Bruitages</button>
+  <span id="etat" role="status"></span>
+</header>
+<div id="p1" style="display:grid;gap:14px">
+  <div class="rang" id="haut">
+    <button id="rec" class="rouge">Enregistrer</button>
+    <button id="lire" class="vert">Lecture</button>
+    <label>Tempo <input id="tempoR" type="range" min="40" max="200" aria-label="Tempo, curseur"><input id="tempo" type="number" min="40" max="200" aria-label="Tempo en battements par minute"></label>
+    <button id="metro" aria-pressed="false" title="Bat la mesure même sans enregistrer">Métronome</button>
+    <span id="temps" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <button id="eff" title="Retire ce que vous avez enregistré en dernier">Effacer la dernière prise</button>
+  </div>
+  <div class="rang">
+    <button id="tap" title="Tapez plusieurs fois en rythme : le tempo suit">Battre le tempo</button>
+    <label><input id="clicp" type="checkbox" checked> clic pendant la prise</label>
+    <label>Durée <select id="duree"><option value="0">Libre</option><option value="4">1 mesure</option><option value="8">2 mesures</option><option value="16" selected>4 mesures</option><option value="32">8 mesures</option></select></label>
+    <label>Caler sur <select id="caler"><option value="0">Rien</option><option value=".5">Croches</option><option value=".3333333">Triolets</option><option value=".25" selected>Doubles croches</option></select></label>
+    <button id="wm">Brancher un clavier MIDI</button>
+  </div>
+  <div class="rang">
+    <span class="rang" style="gap:6px"><button id="om" aria-label="Octave plus grave">Octave −</button><button id="op" aria-label="Octave plus aiguë">Octave +</button></span>
+    <label>Une touche joue <select id="accord"><option value="0">1 note</option><option value="0,4,7">Accord majeur (3 notes)</option><option value="0,3,7">Accord mineur (3 notes)</option><option value="0,4,7,10">Septième (4 notes)</option><option value="0,3,7,10">Mineur 7 (4 notes)</option></select></label>
+    <label>Réverbération <input id="rev" type="range" min="0" max="1" step=".05"></label>
+  </div>
+  <section id="choix">
+    <div class="rang" style="gap:8px" id="fam"></div>
+    <div id="insts"></div>
+    <p class="note" id="desc"></p>
+  </section>
+  <div id="scene"><canvas id="pluie" aria-hidden="true"></canvas><div id="clavier" role="group" aria-label="Clavier de deux octaves, jouable à la souris, au doigt ou avec les touches de l’ordinateur"></div></div>
+  <div id="pads"></div>
+  <h2>Pistes</h2>
+  <div class="rang">
+    <label>Accompagnement <select id="amb"></select></label>
+    <button id="comp" class="or">Composer</button>
+    <label><input id="mel" type="checkbox"> avec une mélodie</label>
+    <button id="undo">Annuler</button><button id="vide">Tout retirer</button>
+  </div>
+  <div id="pistes"></div>
+  <div class="rang">
+    <button id="sm" class="or">Télécharger en MIDI</button><button id="om2">Ouvrir un MIDI</button><button id="sw">Télécharger la boucle en WAV</button>
+    <input id="fic" type="file" accept=".mid,.midi,audio/midi" hidden>
+  </div>
+</div>
+<div id="p2" hidden>
+  <div style="display:grid;gap:14px">
+    <div id="sfxb"></div>
+    <p class="note">Chaque clic invente un nouveau son.</p>
+    <canvas id="onde" aria-hidden="true"></canvas>
+    <div class="rang"><button id="sr" class="vert">Rejouer</button><button id="sn">Nuancer</button><label>Onde <select id="so"><option>Carré<option>Triangle<option>Scie<option>Sinus<option>Bruit</select></label><button id="sd" class="or">Télécharger en WAV</button></div>
+    <div id="regl"></div>
+  </div>
+</div>
+</main>
+<script>
+/* ===== Sons : les instruments d'Aulos, recalculés avec Web Audio ===== */
+const $ = s => document.querySelector(s);
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+const borne = (x, a, b) => Math.min(b, Math.max(a, x));
+const entier = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const reel = (a, b) => a + Math.random() * (b - a);
+const un = l => l[Math.floor(Math.random() * l.length)];
+
+const COULEURS = { grave: '#d9713c', flute: '#6cc4a1', corde: '#e3b34c', percu: '#d65a6f', nature: '#7fa6d9', synth: '#a594ea' };
+// base : première note du clavier ; gm : instrument MIDI General MIDI le plus proche
+const INSTRUMENTS = {
+  /* --- Instruments anciens : flûtes et anches --- */
+  'Flûte de Pan (syrinx)': { f: 'flute', d: 'Roseaux de longueurs différentes, l’instrument du dieu Pan. Grèce antique.', base: 60, gain: .34, rev: .9, pan: .2, gm: 75, sombre: [1, .04, .10], clair: [1, .12, .28, .03, .07], att: .035, rel: .12, des: [0], br: [.8, .4, .25], vib: 14, vhz: 5, air: .26, chiff: .6 },
+  'Flûte en os': { f: 'flute', d: 'Préhistoire : les plus anciennes connues ont environ 40 000 ans.', base: 60, gain: .32, rev: 1, pan: -.1, gm: 78, sombre: [1, .16, .03], clair: [1, .45, .14, .06], att: .05, rel: .14, des: [0], br: [.7, .35, .4], vib: 28, vhz: 5.6, air: .1, chiff: .25, montee: 70 },
+  'Ney': { f: 'flute', d: 'Flûte oblique en roseau d’Égypte et du Proche-Orient, au son très soufflé.', base: 60, gain: .32, rev: .9, pan: .05, gm: 77, sombre: [1, .35, .15, .05], clair: [1, .85, .35, .2, .08], att: .07, rel: .16, des: [0], br: [.25, .55, .4], vib: 24, vhz: 4.7, air: .5, chiff: .35, montee: 40 },
+  'Flûte grave': { f: 'flute', d: 'Grande flûte au son sourd. Timbre imaginé, sans modèle historique précis.', base: 48, gain: .42, rev: .8, pan: .1, gm: 73, sombre: [1, .22, .1, .03], clair: [1, .5, .3, .12, .05], att: .07, rel: .18, des: [0], br: [.4, .5, .35], vib: 16, vhz: 4.4, air: .24, chiff: .35 },
+  'Aulos': { f: 'flute', d: 'Double hautbois des Grecs, appelé tibia par les Romains.', base: 60, gain: .4, rev: .7, pan: .25, gm: 68, sombre: [.5, .75, .8, .5, .25, .12], clair: [.35, .65, 1, .85, .6, .45, .3, .2, .12], att: .025, rel: .07, des: [0, 7], br: [.7, .55, .45], vib: 20, vhz: 6, air: .03, montee: 40 },
+  'Cornemuse': { f: 'flute', d: 'Anche et sac de peau. Attestée à Rome au Ier siècle.', base: 60, gain: .32, rev: .5, pan: -.2, gm: 109, sombre: [.6, .8, 1, .8, .6, .5, .4, .3, .2, .15], clair: [.5, .7, 1, .95, .85, .7, .6, .45, .35, .3, .2, .15], att: .012, rel: .05, des: [0, 4], br: [.8, .6, .6], montee: 30 },
+  'Orgue hydraulique': { f: 'flute', d: 'Inventé à Alexandrie par Ctésibios au IIIe siècle av. J.-C., joué ensuite dans les arènes romaines.', base: 48, gain: .34, rev: .8, pan: 0, gm: 19, sombre: [1, .5, .35, .2, .12, .1], clair: [1, .75, .4, .55, .12, .25, .05, .22], att: .035, rel: .1, des: [0, 5], br: [.7, .5, .5], air: .05, chiff: .15 },
+  /* --- Instruments anciens : cordes --- */
+  'Lyre': { f: 'corde', d: 'Petite, souvent montée sur une carapace de tortue. Grèce antique.', base: 48, gain: .5, rev: .7, pan: -.3, gm: 46, corde: [2.2, .38] },
+  'Cithare': { f: 'corde', d: 'Grande lyre à caisse de bois des musiciens professionnels grecs et romains.', base: 48, gain: .55, rev: .7, pan: -.15, gm: 107, corde: [1.7, .55, { pos: .14, corps: [[230, 5, 4], [620, 4, 3]] }] },
+  'Harpe antique': { f: 'corde', d: 'Jouée en Mésopotamie et en Égypte dès le IIIe millénaire av. J.-C.', base: 48, gain: .5, rev: .9, pan: .25, gm: 46, corde: [3.4, .2, { pos: .42 }] },
+  'Pandura': { f: 'corde', d: 'Petit luth à long manche, au son sec. Grèce et Rome.', base: 48, gain: .5, rev: .5, pan: .2, gm: 106, corde: [.9, .6, { pos: .09, corps: [[480, 6, 3], [1300, 5, 2]] }] },
+  'Oud': { f: 'corde', d: 'Luth à caisse bombée et sans frettes du monde arabe, à cordes doublées. Moyen Âge.', base: 48, gain: .55, rev: .55, pan: -.1, gm: 24, corde: [1.5, .3, { pos: .17, double: 5, corps: [[110, 5, 2], [210, 7, 3], [420, 3, 2]] }] },
+  'Rebab': { f: 'corde', d: 'Vièle à archet du monde islamique, au son nasillard. Moyen Âge.', base: 48, gain: .34, rev: .6, pan: .15, gm: 110, pente: [1.25, .7], harm: 26, att: .07, rel: .12, des: [0, 3], br: [.2, .5, .4], vib: 26, vhz: 5.4, air: .06, montee: 35, corps: [[520, 7, 2], [1400, 6, 2]] },
+  'Lyre grave': { f: 'grave', d: 'Lyre imaginée dans les graves, pour servir de basse.', base: 36, gain: .55, rev: .4, pan: -.2, gm: 32, corde: [2.8, .13] },
+  /* --- Instruments anciens : trompes et voix --- */
+  'Cornu': { f: 'grave', d: 'Grand cor courbe qui donnait les signaux dans l’armée romaine.', base: 36, gain: .60, rev: .6, pan: -.15, gm: 60, pente: [2.4, .75], harm: 18, att: .05, rel: .16, des: [0, 4], br: [.1, .75, .42], vib: 12, vhz: 4.8 },
+  'Tuba romaine': { f: 'grave', d: 'Longue trompette droite en bronze de l’armée romaine.', base: 48, gain: .36, rev: .7, pan: .15, gm: 56, pente: [1.7, .35], harm: 22, att: .025, rel: .1, des: [0], br: [.25, .85, .6], vib: 10, vhz: 5.2, montee: 35 },
+  'Carnyx': { f: 'grave', d: 'Trompe de guerre celte, dressée, à tête d’animal.', base: 48, gain: .34, rev: .8, pan: -.05, gm: 61, pente: [1.4, .15], harm: 26, att: .05, rel: .14, des: [0, 9], br: [.2, .75, .6], lfo: 21, lprof: .25, montee: 110, air: .05 },
+  'Trompe tribale': { f: 'grave', d: 'Bourdon rythmé qui évoque le didgeridoo.', base: 36, gain: .38, rev: .35, pan: .1, gm: 57, pente: [1.9, .55], harm: 22, att: .04, rel: .14, des: [0], br: [.5, .45, .35], lfo: 5.5, lprof: .3, air: .05 },
+  'Chœur grave': { f: 'grave', d: 'Voix d’hommes chantant « o » puis « a ».', base: 48, gain: .5, rev: 1, pan: 0, gm: 52, voix: true, harm: 40, att: .22, rel: .45, des: [-9, 0, 8], br: [.2, .5, .4], vib: 18, vhz: 5.1 },
+  /* --- Instruments synthétiques --- filtre : [départ, tenue, durée, résonance] ; fm : [rapport, force, durée, reste] */
+  'Carré 8 bits': { f: 'synth', d: 'La mélodie des consoles des années 1980.', base: 60, gain: .4, rev: .3, pan: 0, gm: 80, sombre: [1, 0, .333, 0, .2, 0, .143, 0, .111], clair: [1, .7, .333, 0, .2, .23, .143, 0, .111, .14, .09, 0, .08], att: .003, rel: .05, des: [0, 5], br: [1, .5, .2], vib: 15, vhz: 6, pince: 1.5 },
+  'Triangle 8 bits': { f: 'synth', d: 'La basse ronde des consoles des années 1980.', base: 48, gain: .4, rev: .2, pan: 0, gm: 87, sombre: [1, 0, .111, 0, .04, 0, .02, 0, .0123], clair: [1, 0, .16, 0, .08, 0, .04, 0, .03], att: .004, rel: .05, des: [0], br: [1, .4, .2] },
+  'Solo scie': { f: 'synth', d: 'Trois ondes en dents de scie : brillant, pour une mélodie.', base: 60, gain: .3, rev: .5, pan: .1, gm: 81, pente: [1.4, 1], harm: 40, att: .008, rel: .12, des: [-9, 0, 9], br: [.9, .8, .7], vib: 14, vhz: 5.5, filtre: [12, 6, .4, 1.5] },
+  'Thérémine': { f: 'synth', d: 'Son glissant et tremblant des films de science-fiction.', base: 60, gain: .32, rev: .9, pan: 0, gm: 79, sombre: [1, .1, .03], clair: [1, .3, .1, .04], att: .09, rel: .2, des: [0], br: [.3, .5, .4], vib: 45, vhz: 6.1, montee: 200 },
+  'Basse synthé': { f: 'synth', d: 'Grave et ronde, avec un filtre qui se referme.', base: 36, gain: .5, rev: .1, pan: 0, gm: 38, pente: [1.2, 1], harm: 40, att: .005, rel: .08, des: [0, 7], br: [1, .8, .7], filtre: [14, 3.5, .22, 4] },
+  'Basse acide': { f: 'synth', d: 'Filtre très résonant, façon musique électronique.', base: 36, gain: .34, rev: .15, pan: 0, gm: 39, pente: [1, 1], harm: 48, att: .003, rel: .06, des: [0], br: [1, 1, 1], filtre: [22, 3, .16, 13] },
+  'Bourdon': { f: 'synth', d: 'Nappe très grave et continue, à tenir sous une mélodie.', base: 36, gain: .5, rev: .5, pan: 0, gm: 89, pente: [2.2, 1], harm: 24, att: .35, rel: .5, des: [-7, 0, 6], br: [.15, .35, .3], lfo: .35, lprof: .18 },
+  'Nappe douce': { f: 'synth', d: 'Accords enveloppants, à tenir longtemps.', base: 48, gain: .4, rev: 1, pan: 0, gm: 88, pente: [2.1, 1.2], harm: 24, att: .45, rel: .9, des: [-11, -4, 4, 11], br: [.1, .5, .4], lfo: .2, lprof: .15 },
+  'Nappe cristal': { f: 'synth', d: 'Nappe de verre, froide et lumineuse.', base: 60, gain: .34, rev: 1, pan: 0, gm: 98, fm: [3.5, .7, 1.5, .35], att: .2, rel: .9, des: [-6, 6], vib: 6, vhz: 4 },
+  'Cordes synthé': { f: 'synth', d: 'Ensemble de violons électronique des années 1970.', base: 48, gain: .4, rev: .9, pan: 0, gm: 50, pente: [1.3, .9], harm: 30, att: .14, rel: .35, des: [-13, -4, 5, 13], br: [.3, .7, .6], vib: 7, vhz: 5.2, filtre: [6, 8, .5, .7] },
+  'Orgue électronique': { f: 'synth', d: 'Orgue à tirettes, avec un léger tournoiement.', base: 48, gain: .34, rev: .5, pan: 0, gm: 17, sombre: [1, .8, .5, .4, 0, .25, 0, .2], clair: [1, .9, .8, .6, 0, .4, 0, .4], att: .006, rel: .05, des: [0], br: [.9, .5, .5], vib: 9, vhz: 6.6, lfo: 6.6, lprof: .25 },
+  'Piano électrique': { f: 'synth', d: 'Doux et percuté, façon années 1980.', base: 48, gain: .45, rev: .5, pan: 0, gm: 4, fm: [1, 1.5, .5, .25], fm2: [14, .22, .05, 0], att: .003, rel: .25, des: [-3, 3], pince: 1.1 },
+  'Cloches': { f: 'synth', d: 'Cloches métalliques qui résonnent longtemps.', base: 60, gain: .4, rev: .9, pan: 0, gm: 14, fm: [3.5, 2.6, .8, .2], att: .002, rel: 1.2, des: [0, 4], pince: 1.3 },
+  'Marimba': { f: 'synth', d: 'Lames de bois, note courte et ronde.', base: 48, gain: .6, rev: .5, pan: 0, gm: 12, fm: [4, 1, .035, 0], att: .002, rel: .25, des: [0], pince: 5 },
+  'Pincé synthé': { f: 'synth', d: 'Note brève et vive, idéale pour les arpèges.', base: 60, gain: .5, rev: .7, pan: 0, gm: 84, pente: [1, 1], harm: 36, att: .003, rel: .15, des: [-6, 6], br: [1, 1, 1], pince: 3, filtre: [14, 1.5, .12, 2] },
+};
+const GROUPES = [
+  ['anciens', 'Instruments anciens', [['Flûtes et anches', 'flute'], ['Cordes', 'corde'], ['Trompes, voix et basse', 'grave']]],
+  ['synth', 'Instruments synthétiques', [['', 'synth']]],
+];
+const ANCIENS_NOMS = { 'Syrinx': 'Flûte de Pan (syrinx)', 'Cor grave': 'Cornu' }; // fichiers de la première version
+const PERCUS = ['Grand tambour', 'Tambour tribal', 'Main claquée', 'Bois', 'Hochet', 'Tambourin', 'Sistre', 'Gong'];
+const PERCUS_GM = [36, 64, 39, 76, 70, 54, 69, 52];
+const NATURE = ['Vent', 'Feu de camp', 'Ruisseau', 'Grillons'];
+const familleDe = p => p.type === 'melodie' ? INSTRUMENTS[p.inst].f : p.type;
+
+const cache = new Map();
+const memo = (cle, f) => { if (!cache.has(cle)) cache.set(cle, f()); return cache.get(cle); };
+function tampon(sr, s) { const b = new AudioBuffer({ length: Math.max(1, s.length), numberOfChannels: 1, sampleRate: sr }); b.copyToChannel(s, 0); return b; }
+
+function harmoniques(I, f, clair, sr) {
+  const max = Math.floor(sr * .42 / f), r = [];
+  const l = clair ? I.clair : I.sombre;
+  if (l) return l.slice(0, max);
+  const n = Math.min(I.harm, max);
+  if (I.voix) {
+    const fo = clair ? [[640, 1, 130], [1080, .55, 160], [2500, .14, 260]] : [[380, 1, 110], [760, .35, 130], [2400, .04, 250]];
+    for (let k = 1; k <= n; k++) r.push(.12 / k + fo.reduce((a, [c, g, w]) => a + g * Math.exp(-.5 * ((f * k - c) / w) ** 2), 0));
+  } else for (let k = 1; k <= n; k++) r.push(k ** -I.pente[clair ? 1 : 0]);
+  return r;
+}
+function onde(G, inst, midi, clair) {
+  G.ondes ??= new Map();
+  const cle = inst + midi + clair;
+  if (!G.ondes.has(cle)) {
+    const h = harmoniques(INSTRUMENTS[inst], hz(midi), clair, G.ctx.sampleRate);
+    const g = .5 / Math.sqrt(h.reduce((a, x) => a + x * x / 2, 1e-9));
+    const re = new Float32Array(h.length + 1), im = new Float32Array(h.length + 1);
+    h.forEach((a, k) => { const p = k * k * .7; re[k + 1] = a * g * Math.sin(p); im[k + 1] = a * g * Math.cos(p); });
+    G.ondes.set(cle, G.ctx.createPeriodicWave(re, im, { disableNormalization: true }));
+  }
+  return G.ondes.get(cle);
+}
+// Corde pincée (Karplus-Strong)
+function corde(sr, f, t60, dur, o = {}) {
+  if (o.double) { // cordes doublées, comme sur l’oud : deux cordes presque à l’unisson
+    const a = corde(sr, f, t60, dur, { ...o, double: 0, corps: 0 }), b = corde(sr, f * 2 ** (o.double / 1200), t60, dur, { ...o, double: 0, corps: 0 }), r = .007 * sr | 0;
+    for (let i = a.length; i--;) a[i] = .62 * (a[i] + (i >= r ? b[i - r] * .85 : 0));
+    return resonner(sr, a, o.corps);
+  }
+  const per = sr / f - .5, d = Math.floor(per), fr = per - d, L = d + 3, n = Math.floor(3.2 * sr);
+  const s = new Float32Array(n), ex = new Float32Array(L);
+  let a = 0, b = 0, moy = 0;
+  for (let i = 0; i < 2 * L; i++) { a += dur * (Math.random() * 2 - 1 - a); b += dur * (a - b); if (i >= L) { ex[i - L] = b; moy += b / L; } }
+  const pos = Math.max(1, Math.floor(d * (o.pos ?? .23))); let e = 0;
+  for (let i = 0; i < L; i++) { s[i] = ex[i] - moy - .8 * (ex[(i - pos + L) % L] - moy); e += s[i] ** 2; }
+  const g0 = .55 / Math.sqrt(e / L + 1e-9); for (let i = 0; i < L; i++) s[i] *= g0;
+  const g = 10 ** (-3 / (f * t60)) * .5, c0 = g * (1 - fr), c2 = g * fr;
+  for (let i = L; i < n; i++) s[i] = c0 * s[i - d] + g * s[i - d - 1] + c2 * s[i - d - 2];
+  for (let i = 0; i < 60; i++) s[i] *= i / 60;
+  for (let i = 0, m = sr * .3 | 0; i < m; i++) s[n - 1 - i] *= i / m;
+  return resonner(sr, s, o.corps);
+}
+/** Résonances de la caisse : [fréquence, gain en dB, finesse]. */
+function resonner(sr, s, corps) {
+  for (const [f, db, q] of corps || []) {
+    const A = 10 ** (db / 40), w = 2 * Math.PI * f / sr, al = Math.sin(w) / (2 * q), c = -2 * Math.cos(w), a0 = 1 + al / A;
+    const b0 = (1 + al * A) / a0, b1 = c / a0, b2 = (1 - al * A) / a0, a2 = (1 - al / A) / a0; let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < s.length; i++) { const x = s[i], y = b0 * x + b1 * x1 + b2 * x2 - b1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; s[i] = y; }
+  }
+  return s;
+}
+function peau(sr, f, duree, chute, amorti, modes, bruit, bf, gain) {
+  const n = duree * sr | 0, s = new Float32Array(n);
+  modes.forEach(([r, a], m) => {
+    let ph = 0, am = a * gain, t = chute; const kd = Math.exp(-amorti * (1 + m * .55) / sr), kt = Math.exp(-32 / sr);
+    for (let i = 0; i < n; i++) { s[i] += am * Math.sin(ph); ph += 2 * Math.PI * f * r * (1 + t) / sr; t *= kt; am *= kd; }
+  });
+  const c = 2 * Math.sin(Math.PI * bf / sr), ke = Math.exp(-Math.max(60, amorti * 2) / sr); let lo = 0, ba = 0, e = bruit * gain * 1.6;
+  for (let i = 0; i < Math.min(n, .12 * sr); i++) { lo += c * ba; ba += c * (Math.random() * 2 - 1 - lo - .9 * ba); s[i] += ba * e; e *= ke; }
+  return bords(s, 40);
+}
+function metal(sr, part, duree, amorti, bruit, att, gain) {
+  const n = duree * sr | 0, s = new Float32Array(n), kd = Math.exp(-amorti / sr); let p = 0, q = 0, e = gain * bruit;
+  for (let i = 0; i < n; i++) { const x = Math.random() * 2 - 1; q += .42 * (x - p - q); p = x; s[i] = q * .8 * e; if (i > att * sr) e *= kd; }
+  part.forEach((f, k) => { let am = gain * .55 / (1 + k * .3); const kp = Math.exp(-amorti * (.8 + k * .25) / sr), w = 2 * Math.PI * f / sr; for (let i = 0; i < n; i++) { s[i] += am * Math.sin(w * i + k); am *= kp; } });
+  return bords(s, Math.max(8, att * sr | 0));
+}
+function bords(s, a) { const n = s.length, z = n * .2 | 0; for (let i = 0; i < a; i++) s[i] *= i / a; for (let i = 0; i < z; i++) s[n - 1 - i] *= i / z; return s; }
+function frappe(sr, k) {
+  switch (k) {
+    case 0: return peau(sr, 58, .9, 1.1, 5, [[1, 1], [1.59, .35], [2.14, .18]], .22, 700, .62);
+    case 1: return peau(sr, 118, .5, .6, 9, [[1, 1], [1.59, .45], [2.3, .25], [2.92, .12]], .3, 1600, .46);
+    case 2: return peau(sr, 265, .2, .25, 24, [[1, .7], [1.59, .5], [2.65, .35], [3.6, .2]], .75, 2600, .36);
+    case 3: return peau(sr, 820, .16, 0, 48, [[1, 1], [2.42, .4], [4.1, .15]], .1, 3000, .34);
+    case 4: return metal(sr, [], .13, 34, 1, .018, .34);
+    case 5: return metal(sr, [5230, 6710, 8120, 9470], .32, 15, .5, .002, .27);
+    case 6: { const s = metal(sr, [3170, 4440, 5820, 7350], .42, 11, .22, .004, .17), c = s.slice(), d = .055 * sr | 0; for (let i = d; i < s.length; i++) s[i] += .6 * c[i - d]; return s; }
+    default: return peau(sr, 92, 3.2, .04, 1.3, [[1, 1], [1.48, .7], [2.03, .6], [2.74, .5], [3.41, .35], [4.53, .25], [5.87, .15]], .05, 900, .34);
+  }
+}
+function nature(sr, nom, n) {
+  const s = new Float32Array(n), al = () => Math.random() * 2 - 1;
+  const fondre = (z, gen) => { z = Math.min(z, n >> 1); const b = new Float32Array(n + z); for (let i = 0; i < n + z; i++) b[i] = gen(i); s.set(b.subarray(0, n)); for (let i = 0; i < z; i++) { const q = i / z; s[i] = b[i] * Math.sqrt(q) + b[n + i] * Math.sqrt(1 - q); } };
+  if (nom === 'Vent') {
+    let b = 0, l = 0, c = 0, e = 0; const tours = Math.max(1, Math.round(n / sr / 5));
+    fondre(sr, i => { if (i % 64 === 0) { const p = 2 * Math.PI * i / n, r = .5 + .3 * Math.sin(p * tours) + .2 * Math.sin(p * (tours * 2 + 1) + 1.3); c = 2 * Math.sin(Math.PI * (260 + 520 * r) / sr); e = .1 + .3 * r * r; } l += c * b; b += c * (al() - l - .35 * b); return (b * .6 + l * .5) * e; });
+  } else if (nom === 'Feu de camp') {
+    let a = 0, b = 0; fondre(sr >> 1, () => { a += .035 * (al() - a); b += .05 * (a - b); return b * .9; });
+    for (let k = n / sr * 13 | 0; k--;) { const p = Math.random() * n | 0, am = .04 + .3 * Math.random() ** 4, l = entier(40, 420), c = reel(.15, .7); let x = 0; for (let i = 0; i < l; i++) { x += c * (al() - x); s[(p + i) % n] += x * am * (1 - i / l) ** 2 * 1.8; } }
+  } else if (nom === 'Ruisseau') {
+    let a = 0, b = 0; fondre(sr >> 1, () => { a += .12 * (al() - a); b += .03 * (a - b); return (a - b) * .13; });
+    for (let k = n / sr * 34 | 0; k--;) { const p = Math.random() * n | 0, f = reel(420, 1500), l = reel(.02, .07) * sr | 0, am = reel(.012, .055); let ph = 0; for (let i = 0; i < l; i++) { const q = i / l; ph += 2 * Math.PI * f * (1 + q * .5) / sr; s[(p + i) % n] += Math.sin(ph) * am * Math.sin(Math.PI * q); } }
+  } else for (let g = 0; g < 3; g++) {
+    const f = reel(3900, 4700), am = [.11, .055, .035][g], nb = Math.max(1, Math.round(n / sr / reel(.65, 1.05))), li = .019 * sr | 0, dec = Math.random() * n / nb;
+    for (let k = 0; k < nb; k++) if (Math.random() > .12) for (let u = 0; u < 4; u++) { const p = dec + k * n / nb + u * .031 * sr | 0; for (let i = 0; i < li; i++) s[(p + i) % n] += Math.sin(2 * Math.PI * f * i / sr) * am * Math.sin(Math.PI * i / li); }
+  }
+  return s;
+}
+
+/* ----- Graphe audio : le même sert à jouer en direct et à calculer un WAV ----- */
+function creerGraphe(ctx, reverb) {
+  const G = { ctx }, sr = ctx.sampleRate;
+  G.sortie = new GainNode(ctx, { gain: .8 });
+  const lim = new DynamicsCompressorNode(ctx, { threshold: -8, knee: 8, ratio: 8, attack: .004, release: .18 });
+  G.sortie.connect(lim).connect(ctx.destination);
+  const ri = memo('ri' + sr, () => {
+    const n = 2.4 * sr | 0, b = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: sr });
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / sr; lp += (.55 - .4 * Math.min(1, t)) * (Math.random() * 2 - 1 - lp); d[i] = lp * Math.exp(-t * 3.1) * Math.min(1, t * 90); } }
+    return b;
+  });
+  G.reverb = new GainNode(ctx, { gain: reverb });
+  G.reverb.connect(new ConvolverNode(ctx, { buffer: ri })).connect(new GainNode(ctx, { gain: .8 })).connect(G.sortie);
+  G.bruit = memo('bruit' + sr, () => tampon(sr, Float32Array.from({ length: sr * 2 }, () => Math.random() * 2 - 1)));
+  return G;
+}
+function creerVoie(G, piste) {
+  const I = piste.type === 'melodie' ? INSTRUMENTS[piste.inst] : { gain: piste.type === 'percu' ? .8 : 1, rev: piste.type === 'percu' ? .3 : 0, pan: 0 };
+  const v = { vol: new GainNode(G.ctx, { gain: 0 }), entree: new GainNode(G.ctx, { gain: I.gain }) };
+  v.pan = new StereoPannerNode(G.ctx, { pan: I.pan }); v.env = new GainNode(G.ctx, { gain: I.rev });
+  v.entree.connect(v.vol); v.vol.connect(v.pan).connect(G.sortie); v.vol.connect(v.env).connect(G.reverb);
+  return v;
+}
+function lireTampon(G, buf, t, vel, dest, rel, boucle) {
+  const s = new AudioBufferSourceNode(G.ctx, { buffer: buf, loop: !!boucle }), g = new GainNode(G.ctx, { gain: vel });
+  s.connect(g).connect(dest); s.start(t);
+  return { stop(x) { if (!rel) return; g.gain.setValueAtTime(vel, x); g.gain.linearRampToValueAtTime(0, x + rel); s.stop(x + rel + .02); } };
+}
+/** Fait sonner une note à l'instant t ; renvoie { stop(instant) }. */
+function sonner(G, piste, m, t, vel, dest) {
+  const ctx = G.ctx, sr = ctx.sampleRate;
+  if (piste.type === 'percu') return lireTampon(G, memo('p' + m + sr, () => tampon(sr, frappe(sr, m))), t, vel, dest, 0);
+  const I = INSTRUMENTS[piste.inst], f = hz(m);
+  if (I.corde) return lireTampon(G, memo(piste.inst + m + sr, () => tampon(sr, corde(sr, f, ...I.corde))), t, vel, dest, .35);
+  const rel = new GainNode(ctx), env = new GainNode(ctx, { gain: 0 }), gs = new GainNode(ctx), gc = new GainNode(ctx), src = [];
+  let bout = env;
+  if (I.filtre) { const [a, b, d, Q] = I.filtre, F = x => Math.min(f * x, sr * .42), z = new BiquadFilterNode(ctx, { type: 'lowpass', Q }); z.frequency.setValueAtTime(F(a), t); z.frequency.setTargetAtTime(F(b), t + .01, d); bout = bout.connect(z); }
+  for (const [frequency, gain, Q] of I.corps || []) bout = bout.connect(new BiquadFilterNode(ctx, { type: 'peaking', frequency, gain, Q }));
+  bout.connect(rel).connect(dest); gs.connect(env); gc.connect(env);
+  const v = vel / I.des.length;
+  env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(v, t + I.att);
+  if (I.pince) env.gain.setTargetAtTime(0, t + I.att, 1 / I.pince);
+  if (!I.fm) {
+  const [b0, b1, b2] = I.br, t1 = t + I.att * 2;
+  for (const [g, h] of [[gc, x => x], [gs, x => 1 - x]]) { g.gain.setValueAtTime(h(b0), t); g.gain.linearRampToValueAtTime(h(b1), t1); g.gain.linearRampToValueAtTime(h(b2), t1 + .5); }
+  }
+  if (I.lfo) { const l = new OscillatorNode(ctx, { frequency: I.lfo }), p = new GainNode(ctx, { gain: I.lprof }), q = new GainNode(ctx, { gain: -I.lprof }); l.connect(p).connect(gc.gain); l.connect(q).connect(gs.gain); src.push(l); }
+  let vib;
+  if (I.vib) { const l = new OscillatorNode(ctx, { frequency: I.vhz }); vib = new GainNode(ctx, { gain: 0 }); vib.gain.setValueAtTime(0, t + .18); vib.gain.linearRampToValueAtTime(I.vib, t + .53); l.connect(vib); src.push(l); }
+  if (I.fm) for (const c of I.des) { // synthèse FM : un oscillateur en fait vibrer un autre
+    const o = new OscillatorNode(ctx, { frequency: f, detune: c }), n = new GainNode(ctx, { gain: .7 }); o.connect(n).connect(env); src.push(o); if (vib) vib.connect(o.detune);
+    for (const x of [I.fm, I.fm2]) if (x) { const [r, k, d, reste] = x, u = new OscillatorNode(ctx, { frequency: f * r, detune: c }), g = new GainNode(ctx), p = f * r * k * Math.min(1, 700 / f); g.gain.setValueAtTime(p, t); g.gain.setTargetAtTime(p * reste, t + .002, d); u.connect(g).connect(o.frequency); src.push(u); }
+  } else for (const c of I.des) for (const [g, cl] of [[gs, false], [gc, true]]) {
+    const o = ctx.createOscillator(); o.setPeriodicWave(onde(G, piste.inst, m, cl)); o.frequency.value = f;
+    if (I.montee) { o.detune.setValueAtTime(c - I.montee, t); o.detune.setTargetAtTime(c, t, .026); } else o.detune.value = c;
+    if (vib) vib.connect(o.detune); o.connect(g); src.push(o);
+  }
+  if (I.air) {
+    const n = new AudioBufferSourceNode(ctx, { buffer: G.bruit, loop: true }), bp = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: Math.min(f * 2, 6000), Q: 1.6 }), a = new GainNode(ctx, { gain: 0 });
+    a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime((I.air + (I.chiff || 0)) * vel, t + .008); a.gain.setTargetAtTime(I.air * vel, t + .01, .04);
+    n.connect(bp).connect(a).connect(rel); src.push(n);
+  }
+  src.forEach(s => s.start(t));
+  return { stop(x) { x = Math.max(x, t + .02); rel.gain.setValueAtTime(1, x); rel.gain.linearRampToValueAtTime(0, x + I.rel); src.forEach(s => s.stop(x + I.rel + .03)); } };
+}
+function clic(G, t, fort) {
+  const o = new OscillatorNode(G.ctx, { type: 'triangle', frequency: fort ? 1760 : 1175 }), g = new GainNode(G.ctx);
+  g.gain.setValueAtTime(fort ? .32 : .2, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); o.connect(g).connect(G.sortie); o.start(t); o.stop(t + .08);
+  return { stop() { try { o.stop(); } catch { } } };
+}
+
+/* ===== Compositeur ===== */
+const GAMMES = { 'dorien': [0, 2, 3, 5, 7, 9, 10], 'éolien': [0, 2, 3, 5, 7, 8, 10], 'phrygien': [0, 1, 3, 5, 7, 8, 10], 'phrygien majeur': [0, 1, 4, 5, 7, 8, 10], 'mixolydien': [0, 2, 4, 5, 7, 9, 10], 'lydien': [0, 2, 4, 6, 7, 9, 11], 'pentatonique mineur': [0, 3, 5, 7, 10], 'pentatonique majeur': [0, 2, 4, 7, 9] };
+const NOTES = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'];
+// [instrument, rôle, énergie, mesures, volume, octave] — la mélodie est la dernière
+const AMBIANCES = {
+  'Forum animé': [[100, 114], .35, ['mixolydien', 'dorien'], [['Lyre grave', 'basse', 1, 2, 1], ['Lyre', 'arpege', 1, 2, .7], ['Percussions', 'percu', 1, 2, .75], ['Aulos', 'melodie', 1, 4, .7]]],
+  'Campement tribal': [[92, 106], .3, ['pentatonique mineur', 'phrygien'], [['Trompe tribale', 'basse', 0, 2, .9], ['Percussions', 'percu', 2, 2, .95], ['Feu de camp', 'nature', 0, 4, .8], ['Flûte en os', 'melodie', 1, 4, .8]]],
+  'Temple': [[58, 68], .9, ['dorien', 'lydien'], [['Bourdon', 'bourdon', 0, 2, .7], ['Chœur grave', 'bourdon', 1, 4, .9], ['Percussions', 'gong', 0, 4, .8], ['Flûte de Pan (syrinx)', 'melodie', 0, 4, .8]]],
+  'Forêt': [[72, 84], .55, ['dorien', 'pentatonique majeur'], [['Flûte grave', 'bourdon', 1, 4, .45], ['Lyre', 'arpege', 0, 2, .75], ['Ruisseau', 'nature', 0, 4, .8], ['Flûte de Pan (syrinx)', 'melodie', 1, 4, .8]]],
+  'Bataille': [[126, 142], .35, ['phrygien', 'phrygien majeur'], [['Cornu', 'basse', 2, 2, .95], ['Percussions', 'percu', 2, 2, 1], ['Chœur grave', 'bourdon', 1, 4, .8], ['Aulos', 'melodie', 2, 4, .7]]],
+  'Nuit calme': [[60, 72], .7, ['éolien', 'dorien'], [['Bourdon', 'bourdon', 0, 2, .55], ['Lyre', 'arpege', 0, 2, .8], ['Grillons', 'nature', 0, 4, .8], ['Flûte en os', 'melodie', 0, 4, .75]]],
+  'Catacombes': [[50, 60], 1, ['phrygien'], [['Bourdon', 'bourdon', 0, 2, .9], ['Percussions', 'gong', 1, 4, .8], ['Vent', 'nature', 0, 4, .8], ['Chœur grave', 'bourdon', 1, 4, .7]]],
+  'Fête': [[118, 130], .3, ['mixolydien', 'pentatonique majeur'], [['Lyre grave', 'basse', 2, 2, 1], ['Lyre', 'arpege', 2, 2, .65], ['Percussions', 'percu', 2, 2, .8], ['Flûte de Pan (syrinx)', 'melodie', 2, 4, .85]]],
+  'Rome en 8 bits': [[112, 126], .2, ['dorien', 'mixolydien'], [['Lyre grave', 'basse', 1, 2, 1], ['Carré 8 bits', 'arpege', 1, 2, .45], ['Percussions', 'percu', 1, 2, .75], ['Carré 8 bits', 'melodie', 2, 4, .8]]],
+};
+const RYTHMES = [
+  [[[0, 8], [8, 8]], [[0, 6], [6, 2], [8, 8]], [[0, 4], [4, 10]], [[2, 4], [6, 2], [8, 6]], [[0, 12]]],
+  [[[0, 3], [3, 1], [4, 4], [8, 6]], [[0, 4], [4, 2], [6, 2], [8, 4], [12, 4]], [[0, 6], [6, 2], [8, 3], [11, 1], [12, 4]], [[0, 2], [2, 2], [4, 4], [8, 8]], [[2, 2], [4, 4], [8, 2], [10, 2], [12, 4]]],
+  [[[0, 2], [2, 2], [4, 2], [6, 1], [7, 1], [8, 4], [12, 4]], [[0, 3], [3, 3], [6, 2], [8, 3], [11, 3], [14, 2]], [[0, 2], [2, 1], [3, 1], [4, 2], [6, 2], [8, 2], [10, 2], [12, 4]], [[0, 4], [4, 1], [5, 1], [6, 2], [8, 4], [12, 2], [14, 2]]]];
+const ROLES = {
+  bourdon(m, e, n, q) { const r = [], s = un([[0, 0, 1, 0], [0, n - 1, q, 0], [0, 2, q, 1], [0, 0, q, q]]); for (let b = 0; b < m; b++) { const d = e ? s[b % 4] : 0; r.push([b * 16, d, 16, .85], [b * 16, e ? d + (d ? 2 : q) : q, 16, .5]); } return r; },
+  basse(m, e, n, q) {
+    const mo = un([[[[0, 12], [12, 4]], [[0, 6], [6, 10]], [[0, 10], [10, 2], [12, 4]]], [[[0, 4], [6, 2], [8, 4], [12, 4]], [[0, 3], [3, 3], [6, 2], [8, 4], [12, 4]], [[0, 6], [6, 2], [8, 6], [14, 2]]], [[0, 2, 4, 6, 8, 10, 12, 14].map(x => [x, 2]), [[0, 3], [3, 3], [6, 2], [8, 3], [11, 3], [14, 2]], [[0, 2], [3, 1], [4, 2], [6, 2], [8, 2], [11, 1], [12, 4]]]][e]);
+    const h = mo.map((_, i) => i ? un([0, 0, 0, q, q, n, 1]) : 0), r = [];
+    for (let b = 0; b < m; b++) mo.forEach(([s, l], i) => r.push([b * 16 + s, b % 2 && i >= mo.length - 2 ? un([n - 1, q, 1, 2]) : h[i], l, s % 8 ? .72 : .95])); return r;
+  },
+  arpege(m, e, n, q) { const ec = [4, 2, 2][e], f = un([[0, q, n, n + 2, n, q], [n, q, 2, 0], [0, 2, q, n, q, 2, n + 2, n], [0, q, n + 2, n]]), r = []; let k = 0; for (let b = 0; b < m; b++) for (let s = 0; s < 16; s += ec, k++) if (e === 2 || s % 8 === 0 || Math.random() > .18) r.push([b * 16 + s, borne(f[k % f.length] + (b % 2), 0, 14), e ? ec : 6, s % 8 ? .65 : .9]); return r; },
+  melodie(m, e, n, q) {
+    const st = [0, q, n, n + q], phrase = () => { let d = un([q, n, n, n + 2]), s = un([1, -1]); return un(RYTHMES[e]).map(([x, l], i) => { if (i) { if (Math.random() < .3) s = -s; d += s * (Math.random() < .75 ? 1 : 2); if (d > 13 || d < 2) { s = -s; d = borne(d, 2, 13) + s; } if (x % 8 === 0 && Math.random() < .6) d = st.reduce((a, c) => Math.abs(c - d) < Math.abs(a - d) ? c : a); } return [x, borne(d, 0, 14), l, x % 4 ? .72 : .9]; }); };
+    const A = phrase(), B = phrase(), r = [];
+    for (let i = 0; i < m; i++) { const p = (i % 4 === 2 ? B : A).map(x => [...x]), z = p.at(-1), y = p.length > 2 ? p.at(-2) : null; if (i % 4 === 1) { z[1] = borne(q + (z[1] > n ? n : 0), 0, 14); if (y) y[1] = borne(z[1] + un([1, -1]), 0, 14); } else if (i === m - 1 && m > 1) { z[1] = n; z[2] = Math.max(z[2], 16 - z[0]); if (y) y[1] = n + 1; } p.forEach(x => r.push([i * 16 + x[0], x[1], x[2], x[3]])); } return r;
+  },
+  percu(m, e) { // rythmes « euclidiens » : frappes réparties le plus régulièrement possible
+    const plan = [[[0, 2, 0, .9], [1, 3, 0, .5], [4, 4, 2, .45]], [[0, un([2, 3]), 0, .95], [1, 5, entier(0, 3), .65], [un([5, 6]), 4, 2, .5], [4, 8, 0, .45]], [[0, un([3, 4]), 0, 1], [1, 7, entier(0, 4), .75], [2, un([2, 3, 5]), 4, .65], [4, 8, 1, .5], [3, un([3, 5]), 2, .4]]][e];
+    let r = []; for (let b = 0; b < m; b++) for (const [p, k, d, f] of plan) for (let s = 0; s < 16; s++) if ((s + d) * k % 16 < k) r.push([b * 16 + s, p, 1, f * (s % 4 ? .78 : 1)]);
+    if (e) { const z = m * 16 - 4; r = r.filter(x => x[0] < z || x[1] > 2); for (let i = 0; i < 4; i++) r.push([z + i, Math.random() < .6 ? [1, 1, 2, 0][i] : 1, 1, .6 + .12 * i]); } return r;
+  },
+  gong(m, e) { const r = [[0, 7, 1, .8]]; for (let b = 0; b < m; b++) { r.push([b * 16, 0, 1, .75]); if (e || b % 2) r.push([b * 16 + un([3, 6, 10]), 0, 1, .5]); if (b % 2) r.push([b * 16 + 8, e ? 3 : 6, 1, .5], [b * 16 + 12, e ? 3 : 6, 1, .35]); } return r; },
+  nature: () => [],
+};
+function composer(nom, avecMelodie) {
+  const [te, rev, ga, co] = AMBIANCES[nom], gamme = un(ga), ton = entier(0, 11), g = GAMMES[gamme], dec = ton > 6 ? ton - 12 : ton;
+  const pistes = co.filter((c, i) => avecMelodie || i < co.length - 1).map(([inst, role, e, m, vol]) => {
+    const type = role === 'percu' || role === 'gong' ? 'percu' : role === 'nature' ? 'nature' : 'melodie';
+    const notes = ROLES[role](m, e, g.length, g.indexOf(7)).map(([s, d, l, v]) => ({ t: s / 4, d: l / 4 * .96, v, m: type === 'percu' ? d : INSTRUMENTS[inst].base + dec + 12 * Math.floor(d / g.length) + g[d % g.length] }));
+    return { inst, nom: inst, type, len: m * 4, vol, muet: false, solo: false, notes };
+  });
+  return { tempo: entier(...te), reverb: rev, gamme, ton, pistes };
+}
+
+/* ===== Fichiers MIDI ===== */
+const PPQ = 480;
+function ecrireMidi(tempo, G, pistes) {
+  const vlq = n => { const r = [n & 127]; while (n >>= 7) r.unshift(n & 127 | 128); return r; };
+  const txt = s => { const b = [...new TextEncoder().encode(s)]; return [...vlq(b.length), ...b]; };
+  const bloc = (id, d) => [...id].map(c => c.charCodeAt(0)).concat([d.length >>> 24, d.length >>> 16 & 255, d.length >>> 8 & 255, d.length & 255], d);
+  const us = Math.round(6e7 / tempo), fin = [0, 255, 47, 0];
+  const blocs = [bloc('MTrk', [0, 255, 3, ...txt('Aulos'), 0, 255, 81, 3, us >> 16, us >> 8 & 255, us & 255, 0, 255, 88, 4, 4, 2, 24, 8, ...fin])];
+  let canal = 0;
+  for (const p of pistes) {
+    const per = p.type === 'percu', c = per ? 9 : canal; if (!per) { canal = (canal + 1) % 16; if (canal === 9) canal = 10; }
+    const ev = [];
+    for (let b = 0; b < G; b += p.len) for (const n of p.notes) {
+      const a = Math.round((b + n.t) * PPQ); if (b + n.t >= G) continue;
+      const z = Math.max(a + 1, Math.round(Math.min(G, b + n.t + (per ? .2 : n.d)) * PPQ)), m = per ? PERCUS_GM[n.m] : n.m;
+      ev.push([a, 1, 144 | c, m, borne(Math.round(n.v * 127), 1, 127)], [z, 0, 128 | c, m, 0]);
+    }
+    ev.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const d = [0, 255, 3, ...txt(p.inst), 0, 176 | c, 7, borne(Math.round(p.vol / 1.5 * 127), 0, 127)];
+    if (!per) d.push(0, 192 | c, INSTRUMENTS[p.inst].gm);
+    let t = 0; for (const e of ev) { d.push(...vlq(e[0] - t), e[2], e[3], e[4]); t = e[0]; }
+    d.push(...vlq(Math.max(0, Math.round(G * PPQ) - t)), 255, 47, 0); blocs.push(bloc('MTrk', d));
+  }
+  return new Uint8Array([...bloc('MThd', [0, 1, 0, blocs.length, PPQ >> 8, PPQ & 255]), ...blocs.flat()]);
+}
+function lireMidi(buf) {
+  const v = new DataView(buf); let i = 0, tempo = 0; const o = () => v.getUint8(i++), vlq = () => { let r = 0, b; do { b = o(); r = r << 7 | b & 127; } while (b & 128); return r; };
+  if (v.getUint32(0) !== 0x4d546864) throw Error('Ce fichier n’est pas un fichier MIDI');
+  const nb = v.getUint16(10), div = v.getUint16(12); if (div & 0x8000) throw Error('Ce format de temps MIDI n’est pas géré');
+  i = 8 + v.getUint32(4); const pistes = [];
+  for (let k = 0; k < nb && i + 8 <= v.byteLength; k++) {
+    const id = v.getUint32(i), fin = i + 8 + v.getUint32(i + 4); i += 8; if (id !== 0x4d54726b) { i = fin; k--; continue; }
+    let t = 0, st = 0, nom = ''; const can = {}, C = c => can[c] ??= { notes: [], on: {}, prog: 0, vol: .8 };
+    while (i < fin) {
+      t += vlq(); if (v.getUint8(i) & 128) st = o();
+      if (st === 255) { const ty = o(), l = vlq(); if (ty === 81 && !tempo) tempo = 6e7 / (v.getUint8(i) << 16 | v.getUint16(i + 1)); if (ty === 3) nom = new TextDecoder().decode(new Uint8Array(buf, i, l)); i += l; continue; }
+      if (st === 240 || st === 247) { i += vlq(); continue; }
+      const h = st >> 4, c = st & 15, a = o(), b = h === 12 || h === 13 ? 0 : o();
+      if (h === 9 && b) { const n = { t: t / div, d: .25, m: a, v: b / 127 }; C(c).notes.push(n); (C(c).on[a] ??= []).push(n); }
+      else if (h === 8 || h === 9) { const n = C(c).on[a]?.shift(); if (n) n.d = Math.max(.05, t / div - n.t); }
+      else if (h === 12) C(c).prog = a; else if (h === 11 && a === 7) C(c).vol = b / 127 * 1.5;
+    }
+    i = fin;
+    for (const [c, x] of Object.entries(can)) if (x.notes.length) {
+      const per = c === '9';
+      if (per) for (const n of x.notes) { let j = PERCUS_GM.indexOf(n.m); if (j < 0) j = n.m < 38 ? 0 : n.m < 41 ? 2 : [42, 44, 46].includes(n.m) ? 4 : [49, 51, 55, 57, 59].includes(n.m) ? 7 : n.m < 51 || n.m > 59 && n.m < 69 ? 1 : 5; n.m = j; }
+      const gp = x.prog, ecrit = ANCIENS_NOMS[nom] || nom, inst = per ? 'Percussions' : INSTRUMENTS[ecrit] ? ecrit : Object.keys(INSTRUMENTS).find(z => INSTRUMENTS[z].gm === gp) || ['Piano électrique', 'Marimba', 'Orgue électronique', 'Oud', 'Basse synthé', 'Rebab', 'Cordes synthé', 'Cornu', 'Aulos', 'Flûte de Pan (syrinx)', 'Carré 8 bits', 'Nappe douce', 'Nappe cristal', 'Lyre'][Math.min(13, gp >> 3)];
+      pistes.push({ inst, nom: per || INSTRUMENTS[ecrit] ? inst : (nom || inst).slice(0, 40), type: per ? 'percu' : 'melodie', vol: x.vol, muet: false, solo: false, notes: x.notes, len: Math.max(4, Math.ceil((Math.max(...x.notes.map(n => n.t + (per ? 0 : n.d))) - .05) / 4) * 4) });
+    }
+  }
+  if (!pistes.length) throw Error('Ce fichier MIDI ne contient aucune note');
+  const L = Math.max(...pistes.map(p => p.len)); pistes.forEach(p => p.len = L);
+  return { tempo: borne(Math.round(tempo || 120), 40, 200), pistes };
+}
+function ecrireWav(sr, canaux, boucle) {
+  const n = canaux[0].length, c = canaux.length, d = n * c * 2, v = new DataView(new ArrayBuffer(44 + d + (boucle ? 68 : 0))); let p = 0;
+  const s = x => { for (const l of x) v.setUint8(p++, l.charCodeAt(0)); }, w4 = x => { v.setUint32(p, x, true); p += 4; }, w2 = x => { v.setUint16(p, x, true); p += 2; };
+  s('RIFF'); w4(v.byteLength - 8); s('WAVEfmt '); w4(16); w2(1); w2(c); w4(sr); w4(sr * c * 2); w2(c * 2); w2(16); s('data'); w4(d);
+  for (let i = 0; i < n; i++) for (const k of canaux) { v.setInt16(p, borne(k[i], -1, 1) * 32767, true); p += 2; }
+  if (boucle) { s('smpl'); w4(60); [0, 0, 1e9 / sr | 0, 60, 0, 0, 0, 1, 0, 0, 0, 0, n, 0, 0].forEach(w4); }
+  return v.buffer;
+}
+
+/* ===== Bruitages 8 bits enrichis ===== */
+const SFX = ['Marche', 'Saut', 'Sélection', 'Validation', 'Annulation', 'Échec', 'Réussite', 'Pièce', 'Choc'];
+const SFX_COUL = ['#a98d6d', '#6cc4a1', '#7fa6d9', '#8fc45a', '#b99ad6', '#d65a6f', '#e3b34c', '#f0cf62', '#d9713c'];
+const REGLAGES = { hauteur: ['Hauteur', 40, 1600, 1], rythme: ['Durée d’une note', .02, .4, .005], traine: ['Traîne', .02, 1.2, .01], glisse: ['Glissade', -36, 36, .5], largeur: ['Largeur d’onde', .08, .5, .01], vibrato: ['Vibrato', 0, 3, .05], bruit: ['Part de bruit', 0, 1, .01], richesse: ['Richesse', 0, 1, .01], grain: ['Grain 8 bits', 0, 1, .01], doux: ['Douceur', 0, 1, .01], echo: ['Écho', 0, .8, .01] };
+function inventer(cat) {
+  const b = { cat, onde: 0, notes: [0], hauteur: 440, rythme: .07, traine: .15, glisse: 0, largeur: .25, vibrato: 0, bruit: 0, richesse: .4, grain: .35, doux: .25, echo: 0 }, R = reel;
+  return Object.assign(b, {
+    'Marche': () => ({ onde: 1, hauteur: R(85, 150), glisse: R(-16, -7), traine: R(.05, .09), bruit: R(.45, .8), doux: R(.45, .8), richesse: .2, grain: R(.3, .6) }),
+    'Saut': () => ({ onde: un([0, 0, 1]), hauteur: R(190, 330), glisse: R(12, 22), traine: R(.18, .3), largeur: un([.125, .25, .5]), richesse: R(.3, .7), echo: R(0, .2) }),
+    'Sélection': () => ({ onde: un([0, 1, 3]), hauteur: R(520, 900), notes: un([[0], [0, 5], [0, 7], [0, 12]]), rythme: .035, traine: R(.05, .09), richesse: .3, doux: .35 }),
+    'Validation': () => ({ onde: un([0, 0, 1]), hauteur: R(420, 620), notes: un([[0, 7], [0, 5, 12], [0, 4, 7], [0, 7, 12]]), rythme: R(.055, .08), traine: R(.18, .3), richesse: .55, echo: .25 }),
+    'Annulation': () => ({ onde: un([0, 1]), hauteur: R(380, 560), notes: un([[0, -5], [0, -7], [0, -4, -9]]), rythme: R(.055, .08), traine: R(.1, .16), glisse: R(-4, 0), doux: .4 }),
+    'Échec': () => ({ onde: un([0, 2]), hauteur: R(260, 360), notes: un([[0, -1, -2, -3], [0, -3, -6], [0, -2, -5, -9], [0, -6]]), rythme: R(.13, .19), traine: R(.45, .7), glisse: R(-3, -1), vibrato: R(.4, 1), richesse: .6, doux: .45, echo: .2 }),
+    'Réussite': () => ({ hauteur: R(380, 540), notes: un([[0, 4, 7, 12], [0, 0, 0, 5, 9, 12], [0, 5, 9, 12, 9, 12], [0, 4, 7, 12, 16, 19], [0, 2, 4, 7, 12]]), rythme: R(.075, .11), traine: R(.5, .8), largeur: un([.125, .25]), vibrato: .25, richesse: R(.6, .9), echo: .35 }),
+    'Pièce': () => ({ onde: un([0, 3]), hauteur: R(850, 1150), notes: un([[0, 5], [0, 7], [0, 4]]), rythme: .06, traine: R(.3, .45), echo: .15 }),
+    'Choc': () => ({ onde: un([2, 0, 4]), hauteur: R(150, 320), glisse: R(-30, -16), traine: R(.18, .32), bruit: R(.5, .85), grain: R(.4, .7) }),
+  }[cat]());
+}
+function rendreBruit(b) {
+  const SR = 44100, N = b.notes.length, ln = b.rythme * SR | 0, lf = b.traine * SR | 0, corps = ln * (N - 1) + lf + 200, n = corps + (b.echo > .02 ? .55 * SR | 0 : 0), s = new Float32Array(n);
+  const rich = b.richesse * .6, niv = 2 ** (7 - b.grain * 4.5), ten = 1 + (b.grain * 7 | 0), c = (1 - b.doux * .93) ** 2;
+  let p = 0, p2 = 0, p3 = 0, pb = 0, xb = 0, tenu = 0, l1 = 0, l2 = 0, f = 0;
+  for (let i = 0; i < corps; i++) {
+    const k = Math.min(i / ln | 0, N - 1), ti = i - k * ln, der = k === N - 1, l = der ? lf : ln;
+    if (i % 32 === 0) f = b.hauteur * 2 ** ((b.notes[k] + b.glisse * Math.min(ti / l, 1) + b.vibrato * Math.sin(2 * Math.PI * 7 * i / SR)) / 12);
+    p = (p + f / SR) % 1; p2 = (p2 + f * 1.006 / SR) % 1; p3 = (p3 + f * .5 / SR) % 1; pb += f * 16 / SR; if (pb >= 1) { pb %= 1; xb = Math.random() * 2 - 1; }
+    let x = [p < b.largeur ? .6 : -.6, 4 * Math.abs(p - .5) - 1, 1.2 * p - .6, Math.sin(2 * Math.PI * p), xb * .8][b.onde];
+    x += rich * ((p2 < .5 ? .5 : -.5) + .9 * (4 * Math.abs(p3 - .5) - 1)); x = x * (1 - b.bruit) + xb * b.bruit;
+    let e = Math.max(0, 1 - ti / l); e = der ? e * e : .35 + .65 * e; if (ti < 88) e *= ti / 88; else if (!der && l - ti < 88) e *= (l - ti) / 88;
+    if (i % ten === 0) tenu = Math.round(x * e * niv) / niv; l1 += c * (tenu - l1); l2 += c * (l1 - l2); s[i] = l2;
+  }
+  if (b.echo > .02) for (let d = .095 * SR | 0, i = d; i < n; i++) s[i] += s[i - d] * b.echo * .75;
+  let x1 = 0, y1 = 0, cr = 1e-4; const z = Math.min(1500, n >> 2);
+  for (let i = 0; i < n; i++) { const y = s[i] - x1 + .996 * y1; x1 = s[i]; y1 = y; s[i] = y * Math.min(1, (n - 1 - i) / z); cr = Math.max(cr, Math.abs(s[i])); }
+  for (let i = 0; i < n; i++) s[i] *= .8 / cr; return s;
+}
+
+/* ===== Application ===== */
+const P = { tempo: 100, reverb: .45, gamme: null, ton: 0, pistes: [] };
+const S = { inst: 'Flûte de Pan (syrinx)', bas: 60, metro: false, lecture: false, rec: null, t0: 0, prog: 0, ids: 0 };
+let ctx, G, voieLive, voiePercu, voix = new Set(), histo = [];
+const voies = new Map(), tenues = new Map(), pluieLive = [];
+const dire = t => { $('#etat').textContent = t; };
+
+function audio() {
+  if (!ctx) {
+    ctx = new AudioContext({ latencyHint: 'interactive' }); G = creerGraphe(ctx, P.reverb);
+    voiePercu = creerVoie(G, { type: 'percu' }); voiePercu.vol.gain.value = 1; majLive(); majVoies();
+  }
+  if (ctx.state !== 'running') ctx.resume();
+  return ctx;
+}
+function majLive() { if (!G) return; voieLive = creerVoie(G, { type: 'melodie', inst: S.inst }); voieLive.vol.gain.value = 1; }
+function majVoies() {
+  if (!G) return;
+  const solo = P.pistes.some(p => p.solo);
+  for (const [id, v] of voies) if (!P.pistes.some(p => p.id === id)) { v.vol.gain.setTargetAtTime(0, ctx.currentTime, .02); v.fond?.stop(); voies.delete(id); }
+  for (const p of P.pistes) {
+    if (!voies.has(p.id)) { const v = creerVoie(G, p); voies.set(p.id, v); }
+    voies.get(p.id).vol.gain.setTargetAtTime(audible(p, solo) ? p.vol : 0, ctx.currentTime, .015);
+  }
+}
+const audible = (p, solo = P.pistes.some(x => x.solo)) => !p.muet && (!solo || p.solo);
+
+/* ----- Transport : le temps est compté en battements depuis t0 ----- */
+const latence = () => ctx ? (ctx.outputLatency || ctx.baseLatency || 0) : 0;
+const spb = () => 60 / P.tempo;
+const battement = (t = ctx.currentTime) => (t - S.t0) / spb();
+const cycle = () => Math.max(4, ...P.pistes.map(p => p.len));
+/** Notes de la piste qui commencent dans la fenêtre [a, b[. */
+function* fenetre(p, a, b, C) {
+  for (let c = Math.max(0, Math.floor(a / C)); c * C < b; c++) for (let k = 0; k * p.len < C; k++) {
+    const o = c * C + k * p.len; if (o >= b) break; if (o + p.len <= a) continue;
+    for (const n of p.notes) { const x = o + n.t; if (x >= a && x < b && k * p.len + n.t < C) yield [x, n]; }
+  }
+}
+function planifier(pistes, a, b) {
+  const C = S.rec && !S.rec.len ? 1e6 : cycle();
+  for (const p of pistes) if (p.type !== 'nature') for (const [x, n] of fenetre(p, a, b, C)) {
+    const t = Math.max(ctx.currentTime, S.t0 + x * spb()), v = sonner(G, p, n.m, t, n.v, voies.get(p.id).entree);
+    v.stop(t + n.d * spb()); v.fin = t + n.d * spb() + 1; voix.add(v);
+  }
+}
+function fonds() { // fonds naturels : une boucle continue
+  for (const p of P.pistes) if (p.type === 'nature') {
+    const v = voies.get(p.id); if (v.fond) continue;
+    const n = Math.round(ctx.sampleRate * 16), b = memo('n' + p.inst + ctx.sampleRate, () => tampon(ctx.sampleRate, nature(ctx.sampleRate, p.inst, n)));
+    const f = lireTampon(G, b, Math.max(ctx.currentTime, S.t0), 1, v.entree, .3, true); v.fond = { stop() { f.stop(ctx.currentTime); v.fond = null; } };
+  }
+}
+/* ----- Métronome seul : il bat quand rien n’est joué ni enregistré ----- */
+const M = { t0: 0, prog: 0, clics: new Set(), horloge: 0 };
+function metroSeul() {
+  clearInterval(M.horloge); for (const c of M.clics) c.stop(); M.clics.clear();
+  if (!S.metro || S.lecture) return;
+  audio(); M.t0 = ctx.currentTime + .08; M.prog = 0; M.horloge = setInterval(ticMetro, 25); ticMetro();
+}
+function ticMetro() {
+  const h = (ctx.currentTime + (document.hidden ? 1.4 : .16) - M.t0) / spb();
+  for (let b = Math.ceil(M.prog - 1e-9); b < h; b++) M.clics.add(Object.assign(clic(G, Math.max(ctx.currentTime, M.t0 + b * spb()), b % 4 === 0), { fin: M.t0 + b * spb() + 1 }));
+  M.prog = Math.max(M.prog, h); for (const c of M.clics) if (c.fin < ctx.currentTime) M.clics.delete(c);
+}
+let horloge;
+function tic() {
+  if (!S.lecture) return;
+  const h = battement(ctx.currentTime + (document.hidden ? 1.4 : .16));
+  if (h > S.prog) {
+    const cl = S.rec ? $('#clicp').checked : S.metro;
+    if (cl || S.prog < 0) for (let b = Math.ceil(S.prog - 1e-9); b < h; b++) if (b >= -4 && (cl || b < 0)) voix.add(Object.assign(clic(G, Math.max(ctx.currentTime, S.t0 + b * spb()), b % 4 === 0), { fin: S.t0 + b * spb() + 1 }));
+    planifier(P.pistes, Math.max(0, S.prog), h); S.prog = h;
+  }
+  for (const v of voix) if (v.fin < ctx.currentTime) voix.delete(v);
+  if (S.rec) {
+    const b = battement(ctx.currentTime - latence());
+    if (b < 0) dire(`On commence dans ${Math.ceil(-b)}…`); else dire(`Enregistrement : mesure ${Math.floor(b / 4) + 1}${S.rec.len ? ' sur ' + S.rec.len / 4 : ''}`);
+    if (S.rec.len && b >= S.rec.len) { const L = S.rec.len, nv = finirPrise(L); planifier(nv, L, S.prog); }
+  }
+}
+function demarrer(decompte) {
+  audio(); arreterSons(); S.lecture = true; S.t0 = ctx.currentTime + .12 + decompte * spb(); S.prog = -decompte;
+  majVoies(); fonds(); clearInterval(horloge); horloge = setInterval(tic, 25); metroSeul(); tic(); boutons();
+}
+function arreterSons() { if (!ctx) return; for (const v of voix) v.couper ? v.couper() : v.stop(ctx.currentTime); voix.clear(); for (const [id, v] of voies) { v.fond?.stop(); v.vol.gain.setTargetAtTime(0, ctx.currentTime, .02); voies.delete(id); } }
+function stop() { if (S.rec) finirPrise(null); S.lecture = false; clearInterval(horloge); arreterSons(); metroSeul(); boutons(); }
+function boutons() { $('#lire').textContent = S.lecture && !S.rec ? 'Arrêter' : 'Lecture'; $('#rec').textContent = S.rec ? 'Terminer' : 'Enregistrer'; $('#lire').disabled = !!S.rec || (!P.pistes.length && !S.lecture); $('#sm').disabled = !P.pistes.some(p => p.notes.length); $('#sw').disabled = !P.pistes.length; $('#undo').disabled = !histo.length; $('#vide').disabled = !P.pistes.length; $('#comp').disabled = !!S.rec; $('#eff').disabled = !!S.rec || !derniere(); }
+function changerTempo(x) {
+  x = borne(Math.round(x) || 100, 40, 200);
+  if (S.lecture) { const b = battement(); P.tempo = x; S.t0 = ctx.currentTime - b * spb(); S.prog = Math.max(S.prog, b); }
+  else if (S.metro && ctx) { const b = (ctx.currentTime - M.t0) / spb(); P.tempo = x; M.t0 = ctx.currentTime - b * spb(); }
+  else P.tempo = x;
+  $('#tempo').value = $('#tempoR').value = P.tempo; garder();
+}
+
+/* ----- Jouer ----- */
+const accord = () => $('#accord').value.split(',').map(Number);
+function noteOn(src, m, vel, percu) {
+  audio(); noteOff(src);
+  const piste = percu ? { type: 'percu' } : { type: 'melodie', inst: S.inst }, coul = COULEURS[percu ? 'percu' : INSTRUMENTS[S.inst].f];
+  const t = ctx.currentTime, liste = (percu ? [0] : accord()).map(d => {
+    const k = m + d, h = { m: k, percu, v: sonner(G, piste, k, t, vel, (percu ? voiePercu : voieLive).entree), coul, t0: performance.now() };
+    if (S.rec) { const b = battement(t - latence()); if (b > -.4) { h.n = { t: Math.max(0, b), m: k, v: vel, d: null }; (percu ? S.rec.percu : S.rec.notes).push(h.n); } }
+    if (!percu) { h.p = { m: k, a: performance.now(), z: null, coul }; pluieLive.push(h.p); }
+    return h;
+  });
+  tenues.set(src, liste);
+}
+function noteOff(src) {
+  const l = tenues.get(src); if (!l) return; tenues.delete(src);
+  for (const h of l) { h.v.stop(ctx.currentTime); if (h.p) h.p.z = performance.now(); if (h.n && h.n.d === null) h.n.d = Math.max(.06, battement(ctx.currentTime - latence()) - h.n.t); }
+}
+const toutLacher = () => [...tenues.keys()].forEach(noteOff);
+
+/* ----- Enregistrer ----- */
+function enregistrer() {
+  if (S.rec) return stop();
+  audio(); if (S.lecture) stop();
+  S.rec = { notes: [], percu: [], len: +$('#duree').value }; demarrer(4);
+}
+function finirPrise(L) {
+  const r = S.rec, b = battement(ctx.currentTime - latence()), q = +$('#caler').value; S.rec = null;
+  L ??= r.len || Math.max(4, Math.ceil((b - .3) / 4) * 4);
+  const nv = [], prise = derniere() + 1;
+  for (const [notes, type, inst] of [[r.notes, 'melodie', S.instRec ?? S.inst], [r.percu, 'percu', 'Percussions']]) {
+    if (!notes.length) continue;
+    for (const n of notes) { n.d ??= Math.max(.06, L - n.t); if (q) { n.t = Math.round(n.t / q) * q; n.d = Math.max(q * .9, Math.round(n.d / q) * q * .96); } if (n.t >= L - 1e-6) n.t = 0; n.d = Math.min(n.d, L - n.t); }
+    nv.push({ id: ++S.ids, inst, nom: inst, type, prise, len: L, vol: 1, muet: false, solo: false, notes: notes.sort((a, z) => a.t - z.t) });
+  }
+  if (nv.length) { memoriser(); P.pistes.push(...nv); majVoies(); dire(`Piste ajoutée : ${nv.map(p => p.nom).join(' et ')}`); } else dire('Rien n’a été joué');
+  afficherPistes(); boutons(); return nv;
+}
+
+const derniere = () => Math.max(0, ...P.pistes.map(p => p.prise || 0));
+function effacerPrise() {
+  const d = derniere(); if (!d || S.rec) return;
+  memoriser(); const r = P.pistes.filter(p => p.prise === d); P.pistes = P.pistes.filter(p => p.prise !== d);
+  if (!P.pistes.length && S.lecture) stop();
+  majVoies(); afficherPistes(); boutons(); dire(`Prise effacée : ${r.map(p => p.nom).join(' et ')}. « Annuler » la rétablit.`);
+}
+
+/* ----- Clavier ----- */
+const BLANCHES = [0, 2, 4, 5, 7, 9, 11], CODES = ['KeyZ', 'KeyS', 'KeyX', 'KeyD', 'KeyC', 'KeyV', 'KeyG', 'KeyB', 'KeyH', 'KeyN', 'KeyJ', 'KeyM', 'KeyQ', 'Digit2', 'KeyW', 'Digit3', 'KeyE', 'KeyR', 'Digit5', 'KeyT', 'Digit6', 'KeyY', 'Digit7', 'KeyU', 'KeyI'];
+const AZERTY = { KeyZ: 'W', KeyW: 'Z', KeyQ: 'A', KeyA: 'Q', KeyM: ',', Digit2: 'É', Digit3: '"', Digit5: '(', Digit6: '-', Digit7: 'È' };
+let lettres = c => navigator.language.startsWith('fr') ? AZERTY[c] ?? c.replace(/Key|Digit/, '') : c.replace(/Key|Digit/, '');
+navigator.keyboard?.getLayoutMap?.().then(m => { const l = lettres; lettres = c => (m.get(c) ?? l(c)).toUpperCase(); dessinerClavier(); }).catch(() => { });
+const estNoire = m => !BLANCHES.includes(m % 12);
+const geo = i => { const o = Math.floor(i / 12), n = i % 12, L = 100 / 15; return BLANCHES.includes(n) ? [(o * 7 + BLANCHES.indexOf(n)) * L, L] : [(o * 7 + BLANCHES.findIndex(b => b > n)) * L - L * .3, L * .6]; };
+let touches = [];
+function dessinerClavier() {
+  const k = $('#clavier'); k.textContent = '';
+  touches = Array.from({ length: 25 }, (_, i) => {
+    const m = S.bas + i, [x, l] = geo(i), d = document.createElement('div');
+    d.className = 't' + (estNoire(m) ? ' n' : ''); d.style.left = x + '%'; d.style.width = l + '%';
+    if (P.gamme && GAMMES[P.gamme].includes((m - P.ton + 120) % 12)) d.classList.add('g');
+    const b = document.createElement('kbd'); b.textContent = lettres(CODES[i]); d.append(b);
+    if (!estNoire(m)) d.append(NOTES[m % 12] + (m % 12 === 0 ? ' ' + (m / 12 - 2) : ''));
+    k.append(d); return d;
+  });
+}
+function toucheSous(e) {
+  const r = $('#clavier').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height;
+  if (x < 0 || x >= 100 || y < 0 || y > 1) return null;
+  if (y < .62) for (let i = 0; i < 25; i++) if (estNoire(S.bas + i)) { const [a, l] = geo(i); if (x >= a && x < a + l) return [i, .55 + .45 * y / .62]; }
+  const w = Math.floor(x / (100 / 15)); return [Math.floor(w / 7) * 12 + BLANCHES[w % 7], .55 + .45 * y];
+}
+const doigts = new Map();
+$('#clavier').addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); $('#clavier').setPointerCapture(e.pointerId); const t = toucheSous(e); if (t) { doigts.set(e.pointerId, t[0]); noteOn('d' + e.pointerId, S.bas + t[0], t[1]); } });
+$('#clavier').addEventListener('pointermove', e => { if (!doigts.has(e.pointerId)) return; const t = toucheSous(e); if (t && t[0] !== doigts.get(e.pointerId)) { doigts.set(e.pointerId, t[0]); noteOn('d' + e.pointerId, S.bas + t[0], t[1]); } });
+for (const n of ['pointerup', 'pointercancel']) $('#clavier').addEventListener(n, e => { doigts.delete(e.pointerId); noteOff('d' + e.pointerId); });
+$('#clavier').addEventListener('contextmenu', e => e.preventDefault());
+const saisie = e => e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input[type=number],select') || !$('#p2').hidden;
+addEventListener('keydown', e => {
+  if (saisie(e)) return;
+  const i = CODES.indexOf(e.code), p = /^Numpad[1-8]$/.test(e.code) ? +e.code[6] - 1 : -1;
+  if (i >= 0) { e.preventDefault(); if (!e.repeat) noteOn(e.code, S.bas + i, .85); }
+  else if (p >= 0) { e.preventDefault(); if (!e.repeat) frapper(p, e.code); }
+  else if (e.code === 'Space' && !e.repeat && !e.target.matches('button,input')) { e.preventDefault(); $('#lire').click(); }
+});
+addEventListener('keyup', e => noteOff(e.code));
+addEventListener('blur', toutLacher);
+function octave(d) { const b = S.bas + d; if (b < 24 || b > 84) return; toutLacher(); S.bas = b; dessinerClavier(); }
+function choisirInst(n) { toutLacher(); S.inst = n; S.bas = INSTRUMENTS[n].base; $('#desc').textContent = n + ' : ' + INSTRUMENTS[n].d[0].toLowerCase() + INSTRUMENTS[n].d.slice(1); montrerFamille(INSTRUMENTS[n].f === 'synth' ? 'synth' : 'anciens'); majLive(); dessinerClavier(); }
+
+/* ----- Percussions ----- */
+PERCUS.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; const s = document.createElement('small'); s.textContent = 'pavé ' + (i + 1); b.append(s); b.onpointerdown = e => { e.preventDefault(); frapper(i, 'p' + i); }; b.onclick = e => { if (e.detail === 0) frapper(i, 'p' + i); }; $('#pads').append(b); });
+function frapper(i, src) { noteOn(src, i, .9, true); const l = tenues.get(src); l.forEach(h => { if (h.n) h.n.d = .2; }); tenues.delete(src); eclat[i] = performance.now(); }
+const eclat = Array(8).fill(-1e9);
+
+/* ----- Affichage animé ----- */
+const cv = $('#pluie'), cx = cv.getContext('2d');
+function animer() {
+  requestAnimationFrame(animer);
+  if (!$('#p2').hidden) return;
+  const W = cv.clientWidth, H = cv.clientHeight, r = devicePixelRatio || 1, now = performance.now();
+  if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+  cx.setTransform(r, 0, 0, r, 0, 0); cx.clearRect(0, 0, W, H);
+  cx.fillStyle = '#ffffff0b'; for (let o = 0; o < 3; o++) cx.fillRect(o * 7 * W / 15, 0, 1, H);
+  const act = new Map(), vit = H / 4; // 4 battements visibles
+  const barre = (m, y, h, c, a) => { const i = m - S.bas; if (i < 0 || i > 24 || h <= 0) return; const [x, l] = geo(i); cx.globalAlpha = a; cx.fillStyle = c; cx.beginPath(); cx.roundRect(x * W / 100 + 2, y, l * W / 100 - 4, Math.max(3, h - 2), 4); cx.fill(); cx.globalAlpha = 1; };
+  if (S.lecture) {
+    const b = battement(ctx.currentTime - latence()), C = S.rec && !S.rec.len ? 1e6 : cycle(), solo = P.pistes.some(p => p.solo);
+    cx.fillStyle = '#ffffff14'; for (let x = Math.ceil(b); x < b + 4; x++) cx.fillRect(0, H - (x - b) * vit, W, x % 4 ? 1 : 2);
+    for (const p of P.pistes) if (p.type !== 'nature' && audible(p, solo)) {
+      const c = COULEURS[familleDe(p)];
+      for (const [x, n] of fenetre(p, Math.max(0, b - 16), b + 4, C)) {
+        if (p.type === 'percu') { if (x <= b && b - x < .2) eclat[n.m] = Math.max(eclat[n.m], now - 40); continue; }
+        if (x + n.d < b) continue; if (x <= b) act.set(n.m, [c, false]);
+        const bas = H - Math.max(0, x - b) * vit, haut = H - (x + n.d - b) * vit; barre(n.m, haut, bas - haut, c, .85);
+      }
+    }
+  }
+  const bt = S.lecture ? battement(ctx.currentTime - latence()) : S.metro && ctx ? (ctx.currentTime - latence() - M.t0) / spb() : -9;
+  [...$('#temps').children].forEach((e, i) => e.classList.toggle('on', bt >= -4 && ((Math.floor(bt) % 4) + 4) % 4 === i));
+  const px = vit / spb() / 1000; // les notes jouées en direct montent
+  for (let i = pluieLive.length; i--;) { const n = pluieLive[i], bas = n.z ? H - (now - n.z) * px : H, haut = H - (now - n.a) * px; if (bas < 0) { pluieLive.splice(i, 1); continue; } barre(n.m, haut, bas - haut, n.coul, .5); }
+  for (const l of tenues.values()) for (const h of l) if (!h.percu) act.set(h.m, [h.coul, true]);
+  touches.forEach((d, i) => { const a = act.get(S.bas + i); d.classList.toggle('on', !!a); d.classList.toggle('live', !!a?.[1]); if (a) d.style.setProperty('--c', a[0]); });
+  [...$('#pads').children].forEach((b, i) => b.classList.toggle('on', now - eclat[i] < 110));
+}
+
+/* ----- Pistes ----- */
+const copie = () => JSON.stringify(P);
+function memoriser() { histo.push(copie()); if (histo.length > 40) histo.shift(); }
+function garder() { try { localStorage.setItem('aulos', copie()); } catch { } }
+function charger(o) {
+  Object.assign(P, { gamme: null, ton: 0 }, o); P.pistes.forEach(p => { p.id = ++S.ids; const n = ANCIENS_NOMS[p.inst]; if (n) { if (p.nom === p.inst) p.nom = n; p.inst = n; } }); if (G) G.reverb.gain.value = P.reverb;
+  $('#rev').value = P.reverb; changerTempo(P.tempo); dessinerClavier(); afficherPistes(); boutons();
+}
+/** Remplace le morceau en gardant la lecture si elle était en cours. */
+function remplacer(f) { const l = S.lecture; if (l) stop(); memoriser(); f(); if (l && P.pistes.length) demarrer(0); boutons(); }
+function afficherPistes() {
+  const z = $('#pistes'); z.textContent = '';
+  if (!P.pistes.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Aucune piste. Enregistrez-vous, ou composez un accompagnement pour jouer par-dessus.'; z.append(p); }
+  for (const p of P.pistes) {
+    const d = document.createElement('div'); d.className = 'piste'; d.style.setProperty('--c', COULEURS[familleDe(p)]);
+    const b = document.createElement('b'), s = document.createElement('small'); if (p.type === 'melodie') { const l = listeInst(); l.value = p.inst; l.setAttribute('aria-label', 'Instrument de la piste'); l.onchange = () => { p.inst = p.nom = l.value; const v = voies.get(p.id); if (v) { v.vol.gain.setTargetAtTime(0, ctx.currentTime, .03); voies.delete(p.id); } majVoies(); afficherPistes(); }; b.append(l); } else b.textContent = p.nom; s.textContent = p.type === 'nature' ? 'fond continu' : `${p.len / 4} mesure${p.len > 4 ? 's' : ''}, ${p.notes.length} note${p.notes.length > 1 ? 's' : ''}`; b.append(s); d.append(b);
+    for (const [t, k] of [['Muet', 'muet'], ['Solo', 'solo']]) { const x = document.createElement('button'); x.textContent = t; x.setAttribute('aria-pressed', p[k]); x.onclick = () => { p[k] = !p[k]; x.setAttribute('aria-pressed', p[k]); majVoies(); garder(); }; d.append(x); }
+    const v = document.createElement('input'); Object.assign(v, { type: 'range', min: 0, max: 1.5, step: .01, value: p.vol }); v.setAttribute('aria-label', 'Volume de ' + p.nom); v.oninput = () => { p.vol = +v.value; majVoies(); garder(); }; d.append(v);
+    const r = document.createElement('button'); r.textContent = 'Retirer'; r.disabled = !!S.rec; r.onclick = () => { memoriser(); P.pistes = P.pistes.filter(x => x !== p); if (!P.pistes.length && S.lecture && !S.rec) stop(); majVoies(); afficherPistes(); boutons(); }; d.append(r); z.append(d);
+  }
+  if (P.gamme) dire(`Gamme : ${NOTES[P.ton]} ${P.gamme}. Les touches marquées d’un point vont avec l’accompagnement.`);
+  garder();
+}
+
+/* ----- Fichiers ----- */
+function telecharger(donnees, nom, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([donnees], { type })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+function sauverMidi() {
+  const solo = P.pistes.some(p => p.solo), l = P.pistes.filter(p => p.notes.length && audible(p, solo));
+  if (!l.length) return dire('Toutes les pistes sont muettes');
+  telecharger(ecrireMidi(P.tempo, cycle(), l), 'aulos.mid', 'audio/midi');
+  dire(P.pistes.some(p => p.type === 'nature') ? 'MIDI téléchargé, sans le fond naturel : ce format ne contient que des notes' : 'MIDI téléchargé');
+}
+/** Joue la boucle deux fois hors ligne et garde le second tour : les résonances franchissent le raccord. */
+async function rendreWav() {
+  const sr = 44100, C = cycle(), n = Math.round(C * spb() * sr), o = new OfflineAudioContext(2, n * 2, sr), g = creerGraphe(o, P.reverb), solo = P.pistes.some(p => p.solo);
+  for (const p of P.pistes) if (audible(p, solo)) {
+    const v = creerVoie(g, p); v.vol.gain.value = p.vol;
+    if (p.type === 'nature') lireTampon(g, tampon(sr, nature(sr, p.inst, n)), 0, 1, v.entree, .3, true);
+    else for (const [x, k] of fenetre(p, 0, C * 2, C)) { const t = x * n / C / sr; sonner(g, p, k.m, t, k.v, v.entree).stop(t + k.d * spb()); }
+  }
+  const b = await o.startRendering(), ca = [0, 1].map(c => b.getChannelData(c).slice(n)); let cr = 0; for (const c of ca) for (const x of c) cr = Math.max(cr, Math.abs(x));
+  if (cr > .95) ca.forEach(c => c.forEach((x, i) => c[i] = x * .95 / cr)); return ecrireWav(sr, ca, true);
+}
+
+/* ----- Commandes ----- */
+function listeInst() { const s = document.createElement('select'); for (const [, titre, sous] of GROUPES) { const g = document.createElement('optgroup'); g.label = titre; for (const [, f] of sous) for (const n in INSTRUMENTS) if (INSTRUMENTS[n].f === f) g.append(new Option(n)); s.append(g); } return s; }
+for (const [id, titre] of GROUPES) { const b = document.createElement('button'); b.textContent = titre; b.dataset.g = id; b.onclick = () => montrerFamille(id); $('#fam').append(b); }
+function montrerFamille(id) {
+  for (const b of $('#fam').children) b.setAttribute('aria-pressed', b.dataset.g === id);
+  const z = $('#insts'); z.textContent = '';
+  for (const [t, f] of GROUPES.find(g => g[0] === id)[2]) {
+    const d = document.createElement('div'); if (t) { const s = document.createElement('small'); s.textContent = t; d.append(s); }
+    for (const n in INSTRUMENTS) if (INSTRUMENTS[n].f === f) { const b = document.createElement('button'); b.textContent = n; b.style.setProperty('--c', COULEURS[f]); b.setAttribute('aria-pressed', n === S.inst); b.onclick = () => { if (S.rec && S.rec.notes.length) return dire('Terminez la prise avant de changer d’instrument'); choisirInst(n); $('#insts [aria-pressed=true]')?.focus({ preventScroll: true }); }; d.append(b); }
+    z.append(d);
+  }
+}
+for (const n in AMBIANCES) $('#amb').append(new Option(n));
+for (const s of ['#accord', '#duree', '#caler', '#amb']) $(s).addEventListener('change', e => e.target.blur());
+$('#rec').onclick = enregistrer; $('#lire').onclick = () => S.lecture ? stop() : demarrer(0);
+$('#tempo').onchange = e => { changerTempo(+e.target.value); e.target.blur(); }; $('#tempoR').oninput = e => changerTempo(+e.target.value);
+let taps = []; $('#tap').onclick = () => { const t = performance.now(); if (t - taps.at(-1) > 2000) taps = []; taps.push(t); taps = taps.slice(-6); if (taps.length > 1) changerTempo(6e4 * (taps.length - 1) / (t - taps[0])); };
+$('#metro').onclick = e => { S.metro = !S.metro; e.target.setAttribute('aria-pressed', S.metro); metroSeul(); };
+$('#eff').onclick = effacerPrise;
+$('#om').onclick = () => octave(-12); $('#op').onclick = () => octave(12);
+$('#rev').oninput = e => { P.reverb = +e.target.value; if (G) G.reverb.gain.setTargetAtTime(P.reverb, ctx.currentTime, .02); garder(); };
+$('#comp').onclick = () => remplacer(() => charger(composer($('#amb').value, $('#mel').checked)));
+$('#vide').onclick = () => { if (S.lecture) stop(); remplacer(() => charger({ pistes: [] })); dire('Pistes retirées'); };
+$('#undo').onclick = () => { if (S.rec || !histo.length) return; const l = S.lecture; if (l) stop(); charger(JSON.parse(histo.pop())); if (l && P.pistes.length) demarrer(0); };
+$('#sm').onclick = sauverMidi; $('#om2').onclick = () => $('#fic').click();
+$('#sw').onclick = async e => { e.target.disabled = true; dire('Calcul du WAV…'); try { telecharger(await rendreWav(), 'aulos.wav', 'audio/wav'); dire('Boucle WAV téléchargée'); } catch (x) { dire('Le calcul du WAV a échoué : ' + x.message); } boutons(); };
+async function ouvrir(f) { if (!f) return; try { const m = lireMidi(await f.arrayBuffer()); if (S.rec) stop(); remplacer(() => charger(m)); dire('Ouvert : ' + f.name); } catch (x) { dire(x instanceof RangeError ? 'Ce fichier MIDI est incomplet' : x.message); } }
+$('#fic').onchange = e => { ouvrir(e.target.files[0]); e.target.value = ''; };
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); ouvrir(e.dataTransfer.files[0]); });
+$('#wm').onclick = async () => {
+  if (!navigator.requestMIDIAccess) return dire('Ce navigateur ne gère pas les claviers MIDI ; essayez Chrome ou Edge');
+  try {
+    const a = await navigator.requestMIDIAccess(), brancher = () => { let n = 0; for (const e of a.inputs.values()) { n++; e.onmidimessage = ({ data: [s, m, v] }) => { const h = s >> 4; if (h === 9 && v) noteOn('m' + m, m, v / 127); else if (h === 8 || h === 9) noteOff('m' + m); }; } dire(n ? `Clavier MIDI branché (${[...a.inputs.values()][0].name})` : 'Aucun clavier MIDI détecté : branchez-le, il sera reconnu'); };
+    a.onstatechange = brancher; brancher();
+  } catch { dire('Accès au clavier MIDI refusé par le navigateur'); }
+};
+for (const i of [1, 2]) $('#og' + i).onclick = () => { toutLacher(); for (const j of [1, 2]) { $('#og' + j).setAttribute('aria-pressed', i === j); $('#p' + j).hidden = i !== j; } $('#p1').style.display = i === 1 ? 'grid' : ''; if (i === 2) { if (S.lecture) stop(); if (S.metro) $('#metro').click(); if (!B) nouveau('Réussite', false); else tracer(); } };
+
+/* ----- Bruitages ----- */
+let B, Bs, Bsrc;
+SFX.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c; b.style.background = SFX_COUL[i]; b.onclick = () => nouveau(c, true); $('#sfxb').append(b); });
+for (const k in REGLAGES) { const [n, a, z, p] = REGLAGES[k], l = document.createElement('label'), r = document.createElement('input'); Object.assign(r, { type: 'range', min: a, max: z, step: p, id: 'r_' + k }); r.oninput = () => { B[k] = +r.value; }; r.onchange = () => { Bs = rendreBruit(B); jouerBruit(); }; l.append(n, r); $('#regl').append(l); }
+function nouveau(c, joue, b) { B = b ?? inventer(c); Bs = rendreBruit(B); for (const k in REGLAGES) $('#r_' + k).value = B[k]; $('#so').selectedIndex = B.onde; joue ? jouerBruit() : tracer(); }
+function jouerBruit() { audio(); Bsrc?.stop(); Bsrc = new AudioBufferSourceNode(ctx, { buffer: tampon(44100, Bs) }); Bsrc.connect(new GainNode(ctx, { gain: .7 })).connect(ctx.destination); Bsrc.start(); tracer(); }
+function tracer() { const c = $('#onde'), r = devicePixelRatio || 1, W = c.width = c.clientWidth * r, H = c.height = c.clientHeight * r, x = c.getContext('2d'), n = 360; x.fillStyle = SFX_COUL[SFX.indexOf(B.cat)]; for (let i = 0; i < n; i++) { let a = 0, b = 0; for (let k = Bs.length * i / n | 0, z = Bs.length * (i + 1) / n; k < z; k++) { a = Math.min(a, Bs[k]); b = Math.max(b, Bs[k]); } x.fillRect(12 * r + i * (W - 24 * r) / n, H / 2 - b * H * .48, (W - 24 * r) / n * .75, Math.max(r, (b - a) * H * .48)); } }
+$('#sr').onclick = jouerBruit; $('#so').onchange = e => { B.onde = e.target.selectedIndex; Bs = rendreBruit(B); jouerBruit(); };
+$('#sn').onclick = () => { const b = { ...B }; for (const k of ['hauteur', 'traine', 'glisse']) b[k] = borne(b[k] * reel(.87, 1.13), REGLAGES[k][1], REGLAGES[k][2]); for (const k of ['bruit', 'richesse', 'grain', 'doux']) b[k] = borne(b[k] + reel(-.08, .08), 0, 1); nouveau(b.cat, true, b); };
+$('#sd').onclick = () => { telecharger(ecrireWav(44100, [Bs], false), B.cat.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase() + '.wav', 'audio/wav'); dire('Bruitage téléchargé'); };
+
+/* ----- Départ ----- */
+let ancien; try { ancien = JSON.parse(localStorage.getItem('aulos')); } catch { }
+choisirInst(S.inst); charger(Array.isArray(ancien?.pistes) ? ancien : { tempo: 100, pistes: [] }); animer();
+
+</script>
+</body>
+</html>
