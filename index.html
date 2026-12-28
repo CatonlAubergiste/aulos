@@ -12,7 +12,8 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--fond);color:var(--txt);font:15px/1.4 "Segoe UI",system-ui,sans-serif;padding:14px 16px 24px}
 main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-#p1{grid-template-columns:minmax(0,1fr)}
+#p1,#p3,#mix{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#partition{display:block;width:100%;background:var(--trou);border-radius:10px}.grand{font-size:18px;min-height:48px;padding:0 26px}
 header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 h1{font:400 30px/1 "Palatino Linotype",Palatino,Georgia,serif;color:var(--or);margin:0 10px 0 0}
 button,select,input[type=number]{font:inherit;color:var(--txt);background:var(--bt);border:0;border-radius:7px;min-height:40px;padding:0 13px}
@@ -29,15 +30,27 @@ label select,label input{color:var(--txt)}
 .rouge{background:#d8434f;color:#fff;min-width:122px}.rouge:hover{background:#e65b66}
 #etat{margin-left:auto;color:var(--doux);min-height:21px}
 #temps{display:inline-flex;gap:6px}#temps i{width:12px;height:12px;border-radius:50%;background:var(--bt)}#temps i.on{background:#6cc4a1}#temps i.on:first-child{background:var(--or)}
-.pan{display:grid;gap:8px;background:var(--pan);border-radius:10px;padding:10px 12px}
+.pan{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:var(--pan);border-radius:10px;padding:10px 12px}
 #schema{display:inline-flex;flex-wrap:wrap;gap:4px;font-size:20px;line-height:1}#schema span{display:inline-flex;gap:4px;margin-right:8px}
-#schema i{display:grid;place-items:center;width:24px;height:32px;border-radius:5px;background:var(--trou)}#schema i.l{width:40px}#schema i::after{content:"";width:14px;height:8px;border:2.5px solid;border-top:0;border-radius:0 0 9px 9px}#schema i.l::after{width:24px;height:0;border-width:0 0 2.5px;border-radius:0}#schema i.on{background:#ee8394;color:#1b1820}
+#schema i{display:grid;place-items:center;width:24px;height:32px;border-radius:5px;background:var(--trou)}#schema i.l{width:40px}#schema i::after{content:"";width:14px;height:8px;border:2.5px solid;border-top:0;border-radius:0 0 9px 9px}#schema i.l::after{width:24px;height:0;border-width:0 0 2.5px;border-radius:0}
 .t.hors{background:#7d7682;color:#3a3540}.t.n.hors{background:#4a4450;color:#8d8693}.t.hors kbd{opacity:.5}
 .t.to::before{outline:3px solid #a8641f;outline-offset:2px}.t.n.to::before{outline-color:var(--or)}
 #insts{display:grid;gap:7px}#insts div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#insts small{color:var(--doux);flex:0 0 150px;font-size:14px}
 #insts button{min-height:36px;padding:0 11px;box-shadow:inset 0 -3px 0 var(--c)}#insts button[aria-pressed=true]{background:var(--c);color:#1b1820}
 .t.on,.t.n.on{background:linear-gradient(color-mix(in srgb,var(--c) 45%,#1b1820),var(--c));color:#1b1820}
 .t.on.live{box-shadow:inset 0 0 0 1px #1b1820,inset 0 -5px 0 #fff}
+#frise{overflow-x:auto;background:var(--trou);border-radius:8px;padding:8px}
+#lignes{position:relative;display:grid;gap:8px;min-width:100%}
+.ligne{position:relative;height:66px;border-radius:6px;background:repeating-linear-gradient(90deg,#ffffff16 0 1px,transparent 1px var(--mes))}
+.ligne.vide::before{content:attr(data-v);position:absolute;inset:0;display:grid;place-items:center;color:var(--doux)}
+.ligne.cible{outline:2px dashed var(--or)}
+.bloc{position:absolute;top:0;bottom:0;padding:5px 0 0;min-height:0;border-radius:6px;background:#8d3f4f;color:var(--txt);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;text-align:left;border-right:2px solid var(--trou)}
+.bloc:hover{background:#9f4a5b}.ligne+.ligne .bloc{background:#8a5230}.ligne+.ligne .bloc:hover{background:#9c5f3a}
+.bloc[aria-pressed=true]{background:#8d3f4f;box-shadow:inset 0 0 0 3px var(--or)}
+.ligne+.ligne .bloc[aria-pressed=true]{background:#8a5230}.bloc.echo{opacity:.3;pointer-events:none}.bloc.tire{z-index:5;opacity:.85;cursor:grabbing}
+.bloc b{position:absolute;top:6px;left:0;right:0;font-weight:600;font-size:14px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bloc i{position:absolute;bottom:7px;height:20px;border-radius:3px;background:#f2e9dc;opacity:.85}.bloc i.l{height:26px;background:#fff6df}.bloc i.d{height:13px}
+#curseur{position:absolute;top:-4px;bottom:-4px;left:0;width:3px;background:#fff3d6;border-radius:2px;pointer-events:none;z-index:6}
 .piste select{min-height:36px;font-weight:600;max-width:100%}
 #scene{background:var(--trou);border-radius:10px;overflow:hidden}
 #pluie{display:block;width:100%;height:190px}
@@ -61,7 +74,7 @@ h2{font-size:17px;margin:6px 0 0;font-weight:600}
 #onde{width:100%;height:170px;background:var(--trou);border-radius:10px;display:block}
 #regl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:4px 26px}
 #regl label{display:grid;grid-template-columns:130px 1fr}
-@media(max-width:720px){#haut{order:-3}#modes{order:-2}#scene,#pads{order:-1}#insts small{flex-basis:100%}label{flex-wrap:nowrap;min-width:0}label select{min-width:0;flex:0 1 auto}.t{line-height:1.1;text-align:center}body{padding:10px}#pads{grid-template-columns:repeat(4,1fr)}#pluie{height:120px}#clavier{height:185px;margin:0}.t{font-size:10px}.t kbd{display:none}#etat{margin-left:0;width:100%}.piste{flex-wrap:wrap}.rang{gap:10px}}
+@media(max-width:720px){#modes{order:-2}#scene,#pads{order:-1}#insts small{flex-basis:100%}label{flex-wrap:nowrap;min-width:0}label select{min-width:0;flex:0 1 auto}.t{line-height:1.1;text-align:center}body{padding:10px}#pads{grid-template-columns:repeat(4,1fr)}#pluie{height:120px}#clavier{height:185px;margin:0}.t{font-size:10px}.t kbd{display:none}#etat{margin-left:0;width:100%}.piste{flex-wrap:wrap}.rang{gap:10px}}
 @media(pointer:coarse){.t kbd,#pads small{display:none}}
 </style>
 </head>
@@ -69,22 +82,23 @@ h2{font-size:17px;margin:6px 0 0;font-weight:600}
 <main>
 <header>
   <h1>Aulos</h1>
-  <button id="og1" aria-pressed="true">Clavier</button><button id="og2" aria-pressed="false">Bruitages</button>
+  <button id="og1" aria-pressed="true">Clavier</button><button id="og3" aria-pressed="false">Composer</button><button id="og2" aria-pressed="false">Bruitages</button>
   <span id="etat" role="status"></span>
 </header>
-<div id="p1" style="display:grid;gap:14px">
-  <div class="rang" id="haut">
+<div class="rang" id="haut">
     <button id="rec" class="rouge">Enregistrer</button>
     <button id="lire" class="vert">Lecture</button>
     <label>Tempo <input id="tempoR" type="range" min="40" max="200" aria-label="Tempo, curseur"><input id="tempo" type="number" min="40" max="200" aria-label="Tempo en battements par minute"></label>
     <button id="metro" aria-pressed="false" title="Bat la mesure même sans enregistrer">Métronome</button>
-    <span id="temps" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="temps" aria-hidden="true"></span>
     <button id="eff" title="Retire ce que vous avez enregistré en dernier">Effacer la dernière prise</button>
-  </div>
+</div>
+<div id="p1">
   <div class="rang">
     <button id="tap" title="Tapez plusieurs fois en rythme : le tempo suit">Battre le tempo</button>
     <label><input id="clicp" type="checkbox" checked> clic pendant la prise</label>
-    <label>Durée <select id="duree"><option value="0">Libre</option><option value="4">1 mesure</option><option value="8">2 mesures</option><option value="16" selected>4 mesures</option><option value="32">8 mesures</option></select></label>
+    <label>Mesure à <select id="mes"><option value="2">2 temps</option><option value="3">3 temps</option><option value="4">4 temps</option><option value="5">5 temps</option><option value="6">6 temps</option></select></label>
+    <label>Durée <select id="duree"></select></label>
     <label>Caler sur <select id="caler"><option value="0">Rien</option><option value=".5">Croches</option><option value=".3333333">Triolets</option><option value=".25" selected>Doubles croches</option></select></label>
     <button id="wm">Brancher un clavier MIDI</button>
   </div>
@@ -105,31 +119,64 @@ h2{font-size:17px;margin:6px 0 0;font-weight:600}
   <div id="scene"><canvas id="pluie" aria-hidden="true"></canvas><div id="clavier" role="group" aria-label="Clavier de deux octaves, jouable à la souris, au doigt ou avec les touches de l’ordinateur"></div></div>
   <div id="pads"></div>
   <section id="rythmes" class="pan">
+    <div class="rang"><strong>Rythmes antiques</strong>
+      <label>Partir d’un modèle <select id="modele"></select></label>
+      <button id="rvide">Vider les deux lignes</button>
+    </div>
     <div class="rang">
-      <label>Rythme antique <select id="pied"></select></label>
+      <label><span id="quoi">Nouveau bloc</span> <select id="pied"></select></label>
       <span id="schema"></span>
-      <label>Longue <select id="pl"></select></label>
-      <label>Brève <select id="pb"></select></label>
-      <label>Une brève vaut <select id="pu"><option value=".5">une croche</option><option value=".25">une double croche</option><option value="1">une noire</option></select></label>
-      <button id="poser" class="or">Installer le rythme</button>
+      <label id="ll"><span>Longue</span> <select id="pl"></select></label>
+      <label id="lb"><span>Brève</span> <select id="pb"></select></label>
+      <label id="lu"><span>Une brève vaut</span> <select id="pu"><option value=".5">une croche</option><option value=".25">une double croche</option><option value="1">une noire</option></select></label>
     </div>
     <p class="note" id="pdesc"></p>
+    <div class="rang" id="ajout"><button data-l="0" class="or">Ajouter à la ligne 1</button><button data-l="1" class="or">Ajouter à la ligne 2</button></div>
+    <div class="rang" id="edit" hidden>
+      <span class="rang" style="gap:6px"><button id="bm" aria-label="Une répétition de moins">−</button><span id="bn"></span><button id="bp" aria-label="Une répétition de plus">+</button></span>
+      <button id="bg">Vers la gauche</button><button id="bd">Vers la droite</button><button id="bl">Changer de ligne</button><button id="bc">Dupliquer</button><button id="br">Retirer</button><button id="bf" class="or">Terminé</button>
+    </div>
+    <div id="frise"><div id="lignes"><div class="ligne"></div><div class="ligne"></div><div id="curseur" hidden></div></div></div>
+    <p class="note" id="rnote"></p>
   </section>
   <section id="choix" class="pan">
     <div class="rang" style="gap:8px" id="fam"></div>
     <div id="insts"></div>
     <p class="note" id="desc"></p>
   </section>
-  <h2>Pistes</h2>
-  <div class="rang">
-    <label>Accompagnement <select id="amb"></select></label>
-    <button id="comp" class="or">Composer</button>
-    <label><input id="mel" type="checkbox"> avec une mélodie</label>
-    <button id="undo">Annuler</button><button id="vide">Tout retirer</button>
-  </div>
+</div>
+<div id="p3" hidden>
+  <section class="pan">
+    <div class="rang">
+      <label>Ambiance <select id="amb"></select></label>
+      <label>Gamme <select id="cg"><option value="">Selon l’ambiance</option></select></label>
+      <label>Tonique <select id="ct"><option value="">Au choix d’Aulos</option></select></label>
+      <label>Rythme <select id="cr"><option value="auto">Selon l’ambiance</option><option value="">Libre, à quatre temps</option></select></label>
+    </div>
+    <p class="note" id="adesc"></p>
+    <div class="rang">
+      <label>Intro <select id="ci"><option value="">Aucune</option><option value="rythme" selected>Rythme seul</option><option value="instrument">Instrument seul</option></select></label>
+      <label>Boucle <select id="cn"></select></label>
+      <label>Pont <select id="cp"><option value="">Aucun</option><option value="1" selected>Avec un pont</option></select></label>
+      <label>Outro <select id="co"><option value="">Aucune</option><option value="rythme">Rythme seul</option><option value="instrument" selected>Instrument seul</option></select></label>
+      <label>Intro, pont et outro durent <select id="cl"><option value="2" selected>2 mesures</option><option value="4">4 mesures</option><option value="8">8 mesures</option></select></label>
+    </div>
+    <div class="rang">
+      <button id="comp" class="or grand">Composer</button>
+      <label><input id="mel" type="checkbox" checked> avec une mélodie</label>
+      <label><input id="ctempo" type="checkbox"> garder mon tempo</label>
+      <button id="fin">Terminer le morceau</button>
+    </div>
+  </section>
+  <canvas id="partition" aria-hidden="true"></canvas>
+  <p class="note" id="cnote"></p>
+</div>
+<div id="mix">
+  <div class="rang"><h2>Pistes</h2><button id="undo">Annuler</button><button id="vide">Tout retirer</button></div>
   <div id="pistes"></div>
   <div class="rang">
-    <button id="sm" class="or">Télécharger en MIDI</button><button id="om2">Ouvrir un MIDI</button><button id="sw">Télécharger la boucle en WAV</button>
+    <button id="sm" class="or">Télécharger en MIDI</button><button id="om2">Ouvrir un MIDI</button>
+    <button id="sw">Télécharger en WAV</button><label id="lw">Contenu du WAV <select id="qw"><option value="boucle">Boucle sans coupure</option><option value="entier">Morceau entier (la boucle deux fois)</option><option value="jeu">Pour un jeu : intro, boucle et outro séparées</option></select></label>
     <input id="fic" type="file" accept=".mid,.midi,audio/midi" hidden>
   </div>
 </div>
@@ -164,13 +211,13 @@ const INSTRUMENTS = {
   'Cornemuse': { f: 'flute', d: 'Anche et sac de peau. Attestée à Rome au Ier siècle.', base: 60, gain: .32, rev: .5, pan: -.2, gm: 109, sombre: [.6, .8, 1, .8, .6, .5, .4, .3, .2, .15], clair: [.5, .7, 1, .95, .85, .7, .6, .45, .35, .3, .2, .15], att: .012, rel: .05, des: [0, 4], br: [.8, .6, .6], montee: 30 },
   'Orgue hydraulique': { f: 'flute', d: 'Inventé à Alexandrie par Ctésibios au IIIe siècle av. J.-C., joué ensuite dans les arènes romaines.', base: 48, gain: .34, rev: .8, pan: 0, gm: 19, sombre: [1, .5, .35, .2, .12, .1], clair: [1, .75, .4, .55, .12, .25, .05, .22], att: .035, rel: .1, des: [0, 5], br: [.7, .5, .5], air: .05, chiff: .15 },
   /* --- Instruments anciens : cordes --- */
-  'Lyre': { f: 'corde', d: 'Petite, souvent montée sur une carapace de tortue. Grèce antique.', base: 48, gain: .5, rev: .7, pan: -.3, gm: 46, corde: [2.2, .38] },
+  'Lyre': { f: 'corde', d: 'Petite, souvent montée sur une carapace de tortue. Grèce antique.', base: 48, gain: .4, rev: .7, pan: -.3, gm: 46, corde: [2.2, .38] },
   'Cithare': { f: 'corde', d: 'Grande lyre à caisse de bois des musiciens professionnels grecs et romains.', base: 48, gain: .55, rev: .7, pan: -.15, gm: 107, corde: [1.7, .55, { pos: .14, corps: [[230, 5, 4], [620, 4, 3]] }] },
   'Harpe antique': { f: 'corde', d: 'Jouée en Mésopotamie et en Égypte dès le IIIe millénaire av. J.-C.', base: 48, gain: .5, rev: .9, pan: .25, gm: 46, corde: [3.4, .2, { pos: .42 }] },
   'Pandura': { f: 'corde', d: 'Petit luth à long manche, au son sec. Grèce et Rome.', base: 48, gain: .5, rev: .5, pan: .2, gm: 106, corde: [.9, .6, { pos: .09, corps: [[480, 6, 3], [1300, 5, 2]] }] },
   'Oud': { f: 'corde', d: 'Luth à caisse bombée et sans frettes du monde arabe, à cordes doublées. Moyen Âge.', base: 48, gain: .55, rev: .55, pan: -.1, gm: 24, corde: [1.5, .3, { pos: .17, double: 5, corps: [[110, 5, 2], [210, 7, 3], [420, 3, 2]] }] },
   'Rebab': { f: 'corde', d: 'Vièle à archet du monde islamique, au son nasillard. Moyen Âge.', base: 48, gain: .34, rev: .6, pan: .15, gm: 110, pente: [1.25, .7], harm: 26, att: .07, rel: .12, des: [0, 3], br: [.2, .5, .4], vib: 26, vhz: 5.4, air: .06, montee: 35, corps: [[520, 7, 2], [1400, 6, 2]] },
-  'Lyre grave': { f: 'grave', d: 'Lyre imaginée dans les graves, pour servir de basse.', base: 36, gain: .55, rev: .4, pan: -.2, gm: 32, corde: [2.8, .13] },
+  'Lyre grave': { f: 'grave', d: 'Lyre imaginée dans les graves, pour servir de basse.', base: 36, gain: .195, rev: .4, pan: -.2, gm: 32, corde: [2.8, .13] },
   /* --- Instruments anciens : trompes et voix --- */
   'Cornu': { f: 'grave', d: 'Grand cor courbe qui donnait les signaux dans l’armée romaine.', base: 36, gain: .60, rev: .6, pan: -.15, gm: 60, pente: [2.4, .75], harm: 18, att: .05, rel: .16, des: [0, 4], br: [.1, .75, .42], vib: 12, vhz: 4.8 },
   'Tuba romaine': { f: 'grave', d: 'Longue trompette droite en bronze de l’armée romaine.', base: 48, gain: .36, rev: .7, pan: .15, gm: 56, pente: [1.7, .35], harm: 22, att: .025, rel: .1, des: [0], br: [.25, .85, .6], vib: 10, vhz: 5.2, montee: 35 },
@@ -277,11 +324,26 @@ function metal(sr, part, duree, amorti, bruit, att, gain) {
   return bords(s, Math.max(8, att * sr | 0));
 }
 function bords(s, a) { const n = s.length, z = n * .2 | 0; for (let i = 0; i < a; i++) s[i] *= i / a; for (let i = 0; i < z; i++) s[n - 1 - i] *= i / z; return s; }
+/** Mains qui claquent : trois attaques très rapprochées, puis un court écho de pièce. Aucune note, que du souffle bref. */
+function claquement(sr) {
+  const n = .26 * sr | 0, s = new Float32Array(n), coups = [[0, .75], [.0095, .6], [.021, 1]];
+  for (const [f, q, g] of [[1150, .55, 1], [2300, .8, .55]]) {
+    const c = 2 * Math.sin(Math.PI * f / sr); let lo = 0, ba = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr; let e = 0;
+      for (const [d, a] of coups) if (t >= d) e += a * Math.exp(-(t - d) * 330);
+      if (t >= .021) e += .2 * Math.exp(-(t - .021) * 32);
+      const x = (Math.random() * 2 - 1) * e; lo += c * ba; ba += c * (x - lo - q * ba); s[i] += ba * g;
+    }
+  }
+  let m = 0; for (const x of s) m = Math.max(m, Math.abs(x)); for (let i = 0; i < n; i++) s[i] *= .62 / m;
+  return bords(s, 12);
+}
 function frappe(sr, k) {
   switch (k) {
     case 0: return peau(sr, 58, .9, 1.1, 5, [[1, 1], [1.59, .35], [2.14, .18]], .22, 700, .62);
     case 1: return peau(sr, 118, .5, .6, 9, [[1, 1], [1.59, .45], [2.3, .25], [2.92, .12]], .3, 1600, .46);
-    case 2: return peau(sr, 265, .2, .25, 24, [[1, .7], [1.59, .5], [2.65, .35], [3.6, .2]], .75, 2600, .36);
+    case 2: return claquement(sr);
     case 3: return peau(sr, 820, .16, 0, 48, [[1, 1], [2.42, .4], [4.1, .15]], .1, 3000, .34);
     case 4: return metal(sr, [], .13, 34, 1, .018, .34);
     case 5: return metal(sr, [5230, 6710, 8120, 9470], .32, 15, .5, .002, .27);
@@ -325,7 +387,7 @@ function creerGraphe(ctx, reverb) {
   return G;
 }
 function creerVoie(G, piste) {
-  const I = piste.type === 'melodie' ? INSTRUMENTS[piste.inst] : { gain: piste.type === 'percu' ? .8 : 1, rev: piste.type === 'percu' ? .3 : 0, pan: 0 };
+  const I = piste.type === 'melodie' ? INSTRUMENTS[piste.inst] : { gain: piste.type === 'percu' ? 1.3 : 1, rev: piste.type === 'percu' ? .3 : 0, pan: 0 };
   const v = { vol: new GainNode(G.ctx, { gain: 0 }), entree: new GainNode(G.ctx, { gain: I.gain }) };
   v.pan = new StereoPannerNode(G.ctx, { pan: I.pan }); v.env = new GainNode(G.ctx, { gain: I.rev });
   v.entree.connect(v.vol); v.vol.connect(v.pan).connect(G.sortie); v.vol.connect(v.env).connect(G.reverb);
@@ -422,7 +484,7 @@ function nomsGamme(ton, id) {
   return r.includes(null) ? simple : r;
 }
 
-/* ===== Rythmes antiques : L = longue (2 brèves), b = brève, . = silence d'une brève ===== */
+/* ===== Rythmes antiques : L = longue (2 brèves), b = brève, d = demi-brève, . = silence d'une brève ===== */
 const PIEDS = {
   'Pieds': {
     'Dactyle': ['Lbb', 'Une longue, deux brèves : le rythme de l’épopée, chez Homère et Virgile.'],
@@ -435,6 +497,12 @@ const PIEDS = {
     'Choriambe': ['LbbL', 'Longue, deux brèves, longue : poésie lyrique, chez Sappho et Horace.'],
     'Ionique mineur': ['bbLL', 'Deux brèves, deux longues : rythme balancé des cultes orientaux.'],
   },
+  'Accents et transitions': {
+    'Coup': ['L..', 'Un seul coup, puis plus rien. Dure autant qu’un dactyle : à placer sur la ligne 2 pour souligner.'],
+    'Silence': ['....', 'Dure autant qu’un dactyle. Sert à espacer les coups.'],
+    'Relance': ['bbdddd', 'Deux brèves puis quatre coups rapides. Dure autant qu’un dactyle.'],
+    'Roulement': ['dddddddd', 'Huit coups rapides de plus en plus forts : une transition. Dure autant qu’un dactyle.'],
+  },
   'Vers entiers': {
     'Hexamètre dactylique': ['Lbb Lbb Lbb Lbb Lbb LL', 'Cinq dactyles et un spondée : le vers de l’Iliade et de l’Énéide. C’est le modèle de base : les poètes remplacent souvent un dactyle par un spondée.'],
     'Pentamètre dactylique': ['Lbb Lbb L.. Lbb Lbb L..', 'Deux moitiés égales séparées par une pause : le second vers du distique élégiaque.'],
@@ -444,73 +512,177 @@ const PIEDS = {
 };
 const PIED = Object.assign({}, ...Object.values(PIEDS));
 const pgcd = (a, b) => b ? pgcd(b, a % b) : a, ppcm = (a, b) => a / pgcd(a, b) * b;
-/** Piste de percussion pour un pied. u : durée d'une brève, en battements. */
-function pisteRythme(nom, longue, breve, u) {
-  const groupes = PIED[nom][0].split(' '), notes = [], syl = []; let t = 0;
-  for (const g of groupes) {
-    const acc = g.indexOf('L'); // le temps fort tombe sur la première longue du pied
-    [...g].forEach((c, i) => { const l = c === 'L' ? 2 : 1; if (c !== '.') { syl.push([t * u, l * u]); notes.push({ t: t * u, d: .2, m: c === 'L' ? longue : breve, v: i === acc ? 1 : c === 'L' ? .78 : .6 }); } t += l; });
+const VALEUR = { L: 2, b: 1, d: .5, '.': 1 };
+/** Un bloc : { pied, longue, breve, u, n } — u : durée d'une brève en battements, n : répétitions. */
+const dureeUn = b => [...PIED[b.pied][0].replace(/ /g, '')].reduce((a, c) => a + VALEUR[c], 0) * b.u;
+const dureeBloc = b => dureeUn(b) * b.n;
+function notesBloc(b) {
+  const r = []; let t = 0;
+  for (let k = 0; k < b.n; k++) for (const g of PIED[b.pied][0].split(' ')) {
+    const acc = g.indexOf('L'), nd = [...g].filter(c => c === 'd').length; let id = 0; // temps fort : première longue du pied
+    [...g].forEach((c, i) => { if (c !== '.') r.push({ t: t * b.u, d: .15, m: c === 'L' ? b.longue : b.breve, v: c === 'd' ? .45 + .55 * ++id / nd : i === acc ? 1 : c === 'L' ? .78 : .6 }); t += VALEUR[c]; });
   }
-  const q = Math.round(t * u * 4), len = ppcm(q, 16) / 4, un = q / 4; // des mesures entières
-  const tout = []; for (let k = 0; k * un < len; k++) for (const n of notes) tout.push({ ...n, t: n.t + k * un });
-  return { inst: 'Percussions', nom, type: 'percu', rythme: { syl, un }, len, vol: 1, muet: false, solo: false, notes: tout };
+  return r;
 }
-const NOTES = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'];
-// [instrument, rôle, énergie, mesures, volume, octave] — la mélodie est la dernière
-const AMBIANCES = {
-  'Forum animé': [[100, 114], .35, ['mixolydien', 'dorien'], [['Lyre grave', 'basse', 1, 2, 1], ['Lyre', 'arpege', 1, 2, .7], ['Percussions', 'percu', 1, 2, .75], ['Aulos', 'melodie', 1, 4, .7]]],
-  'Campement tribal': [[92, 106], .3, ['pentatonique mineur', 'phrygien'], [['Trompe tribale', 'basse', 0, 2, .9], ['Percussions', 'percu', 2, 2, .95], ['Feu de camp', 'nature', 0, 4, .8], ['Flûte en os', 'melodie', 1, 4, .8]]],
-  'Temple': [[58, 68], .9, ['dorien', 'lydien'], [['Bourdon', 'bourdon', 0, 2, .7], ['Chœur grave', 'bourdon', 1, 4, .9], ['Percussions', 'gong', 0, 4, .8], ['Flûte de Pan (syrinx)', 'melodie', 0, 4, .8]]],
-  'Forêt': [[72, 84], .55, ['dorien', 'pentatonique majeur'], [['Flûte grave', 'bourdon', 1, 4, .45], ['Lyre', 'arpege', 0, 2, .75], ['Ruisseau', 'nature', 0, 4, .8], ['Flûte de Pan (syrinx)', 'melodie', 1, 4, .8]]],
-  'Bataille': [[126, 142], .35, ['phrygien', 'phrygien majeur'], [['Cornu', 'basse', 2, 2, .95], ['Percussions', 'percu', 2, 2, 1], ['Chœur grave', 'bourdon', 1, 4, .8], ['Aulos', 'melodie', 2, 4, .7]]],
-  'Nuit calme': [[60, 72], .7, ['éolien', 'dorien'], [['Bourdon', 'bourdon', 0, 2, .55], ['Lyre', 'arpege', 0, 2, .8], ['Grillons', 'nature', 0, 4, .8], ['Flûte en os', 'melodie', 0, 4, .75]]],
-  'Catacombes': [[50, 60], 1, ['phrygien'], [['Bourdon', 'bourdon', 0, 2, .9], ['Percussions', 'gong', 1, 4, .8], ['Vent', 'nature', 0, 4, .8], ['Chœur grave', 'bourdon', 1, 4, .7]]],
-  'Fête': [[118, 130], .3, ['mixolydien', 'pentatonique majeur'], [['Lyre grave', 'basse', 2, 2, 1], ['Lyre', 'arpege', 2, 2, .65], ['Percussions', 'percu', 2, 2, .8], ['Flûte de Pan (syrinx)', 'melodie', 2, 4, .85]]],
-  'Rome en 8 bits': [[112, 126], .2, ['dorien', 'mixolydien'], [['Lyre grave', 'basse', 1, 2, 1], ['Carré 8 bits', 'arpege', 1, 2, .45], ['Percussions', 'percu', 1, 2, .75], ['Carré 8 bits', 'melodie', 2, 4, .8]]],
-};
-const RYTHMES = [
-  [[[0, 8], [8, 8]], [[0, 6], [6, 2], [8, 8]], [[0, 4], [4, 10]], [[2, 4], [6, 2], [8, 6]], [[0, 12]]],
-  [[[0, 3], [3, 1], [4, 4], [8, 6]], [[0, 4], [4, 2], [6, 2], [8, 4], [12, 4]], [[0, 6], [6, 2], [8, 3], [11, 1], [12, 4]], [[0, 2], [2, 2], [4, 4], [8, 8]], [[2, 2], [4, 4], [8, 2], [10, 2], [12, 4]]],
-  [[[0, 2], [2, 2], [4, 2], [6, 1], [7, 1], [8, 4], [12, 4]], [[0, 3], [3, 3], [6, 2], [8, 3], [11, 3], [14, 2]], [[0, 2], [2, 1], [3, 1], [4, 2], [6, 2], [8, 2], [10, 2], [12, 4]], [[0, 4], [4, 1], [5, 1], [6, 2], [8, 4], [12, 2], [14, 2]]]];
-const ROLES = {
-  bourdon(m, e, n, q) { const r = [], s = un([[0, 0, 1, 0], [0, n - 1, q, 0], [0, 2, q, 1], [0, 0, q, q]]); for (let b = 0; b < m; b++) { const d = e ? s[b % 4] : 0; r.push([b * 16, d, 16, .85], [b * 16, e ? d + (d ? 2 : q) : q, 16, .5]); } return r; },
-  basse(m, e, n, q) {
-    const mo = un([[[[0, 12], [12, 4]], [[0, 6], [6, 10]], [[0, 10], [10, 2], [12, 4]]], [[[0, 4], [6, 2], [8, 4], [12, 4]], [[0, 3], [3, 3], [6, 2], [8, 4], [12, 4]], [[0, 6], [6, 2], [8, 6], [14, 2]]], [[0, 2, 4, 6, 8, 10, 12, 14].map(x => [x, 2]), [[0, 3], [3, 3], [6, 2], [8, 3], [11, 3], [14, 2]], [[0, 2], [3, 1], [4, 2], [6, 2], [8, 2], [11, 1], [12, 4]]]][e]);
-    const h = mo.map((_, i) => i ? un([0, 0, 0, q, q, n, 1]) : 0), r = [];
-    for (let b = 0; b < m; b++) mo.forEach(([s, l], i) => r.push([b * 16 + s, b % 2 && i >= mo.length - 2 ? un([n - 1, q, 1, 2]) : h[i], l, s % 8 ? .72 : .95])); return r;
-  },
-  arpege(m, e, n, q) { const ec = [4, 2, 2][e], f = un([[0, q, n, n + 2, n, q], [n, q, 2, 0], [0, 2, q, n, q, 2, n + 2, n], [0, q, n + 2, n]]), r = []; let k = 0; for (let b = 0; b < m; b++) for (let s = 0; s < 16; s += ec, k++) if (e === 2 || s % 8 === 0 || Math.random() > .18) r.push([b * 16 + s, borne(f[k % f.length] + (b % 2), 0, 14), e ? ec : 6, s % 8 ? .65 : .9]); return r; },
-  melodie(m, e, n, q) {
-    const st = [0, q, n, n + q], phrase = () => { let d = un([q, n, n, n + 2]), s = un([1, -1]); return un(RYTHMES[e]).map(([x, l], i) => { if (i) { if (Math.random() < .3) s = -s; d += s * (Math.random() < .75 ? 1 : 2); if (d > 13 || d < 2) { s = -s; d = borne(d, 2, 13) + s; } if (x % 8 === 0 && Math.random() < .6) d = st.reduce((a, c) => Math.abs(c - d) < Math.abs(a - d) ? c : a); } return [x, borne(d, 0, 14), l, x % 4 ? .72 : .9]; }); };
-    const A = phrase(), B = phrase(), r = [];
-    for (let i = 0; i < m; i++) { const p = (i % 4 === 2 ? B : A).map(x => [...x]), z = p.at(-1), y = p.length > 2 ? p.at(-2) : null; if (i % 4 === 1) { z[1] = borne(q + (z[1] > n ? n : 0), 0, 14); if (y) y[1] = borne(z[1] + un([1, -1]), 0, 14); } else if (i === m - 1 && m > 1) { z[1] = n; z[2] = Math.max(z[2], 16 - z[0]); if (y) y[1] = n + 1; } p.forEach(x => r.push([i * 16 + x[0], x[1], x[2], x[3]])); } return r;
-  },
-  percu(m, e) { // rythmes « euclidiens » : frappes réparties le plus régulièrement possible
-    const plan = [[[0, 2, 0, .9], [1, 3, 0, .5], [4, 4, 2, .45]], [[0, un([2, 3]), 0, .95], [1, 5, entier(0, 3), .65], [un([5, 6]), 4, 2, .5], [4, 8, 0, .45]], [[0, un([3, 4]), 0, 1], [1, 7, entier(0, 4), .75], [2, un([2, 3, 5]), 4, .65], [4, 8, 1, .5], [3, un([3, 5]), 2, .4]]][e];
-    let r = []; for (let b = 0; b < m; b++) for (const [p, k, d, f] of plan) for (let s = 0; s < 16; s++) if ((s + d) * k % 16 < k) r.push([b * 16 + s, p, 1, f * (s % 4 ? .78 : 1)]);
-    if (e) { const z = m * 16 - 4; r = r.filter(x => x[0] < z || x[1] > 2); for (let i = 0; i < 4; i++) r.push([z + i, Math.random() < .6 ? [1, 1, 2, 0][i] : 1, 1, .6 + .12 * i]); } return r;
-  },
-  gong(m, e) { const r = [[0, 7, 1, .8]]; for (let b = 0; b < m; b++) { r.push([b * 16, 0, 1, .75]); if (e || b % 2) r.push([b * 16 + un([3, 6, 10]), 0, 1, .5]); if (b % 2) r.push([b * 16 + 8, e ? 3 : 6, 1, .5], [b * 16 + 12, e ? 3 : 6, 1, .35]); } return r; },
-  nature: () => [],
-};
-function composer(nom, avecMelodie, impose) {
-  const [te, rev, ga, co] = AMBIANCES[nom], gamme = impose ? impose.gamme : un(ga), ton = impose ? impose.ton : entier(0, 11), g = GAMMES[gamme], dec = ton > 6 ? ton - 12 : ton;
-  const pistes = co.filter((c, i) => avecMelodie || i < co.length - 1).map(([inst, role, e, m, vol]) => {
-    const type = role === 'percu' || role === 'gong' ? 'percu' : role === 'nature' ? 'nature' : 'melodie';
-    const notes = ROLES[role](m, e, g.length, g.includes(7) ? g.indexOf(7) : g.indexOf(6)).map(([s, d, l, v]) => ({ t: s / 4, d: l / 4 * .96, v, m: type === 'percu' ? d : INSTRUMENTS[inst].base + dec + 12 * Math.floor(d / g.length) + g[d % g.length] }));
-    return { inst, nom: inst, type, len: m * 4, vol, muet: false, solo: false, notes };
+/** Assemble les deux lignes. La plus courte se répète sous la plus longue. */
+function assembler(lignes, mes = 4) {
+  const D = lignes.map(l => l.reduce((a, b) => a + dureeBloc(b), 0)), un = Math.max(...D); if (!un) return null;
+  const q = Math.round(un * 4); let len = ppcm(q, mes * 4) / 4, tour = un, pause = false;
+  if (len > 48) { len = Math.ceil(un / mes - 1e-9) * mes; tour = len; pause = len > un; } // sinon la boucle deviendrait interminable
+  const notes = lignes.map((l, i) => {
+    const base = []; let t = 0; for (const b of l) { for (const n of notesBloc(b)) base.push({ ...n, t: n.t + t }); t += dureeBloc(b); }
+    const r = []; if (D[i]) for (let a = 0; a < len - 1e-6; a += tour) for (let k = 0; k < un - 1e-6; k += D[i]) for (const n of base) if (k + n.t < un - 1e-6) r.push({ ...n, t: a + k + n.t });
+    return r;
   });
-  return { tempo: entier(...te), reverb: rev, gamme, ton, pistes };
+  return { D, un, len, tour, pause, notes };
+}
+const MODELES = {
+  'Six dactyles et transition': [[['Dactyle', 1, 3, 5], ['Roulement', 0, 1, 1]], [['Coup', 0, 1, 1], ['Silence', 0, 1, 1]]],
+  'Hexamètre et gong': [[['Hexamètre dactylique', 0, 1, 1]], [['Coup', 7, 1, 1], ['Silence', 0, 1, 2], ['Coup', 2, 2, 1], ['Silence', 0, 1, 2]]],
+  'Marche de légion': [[['Anapeste', 1, 4, 3], ['Relance', 0, 1, 1]], [['Spondée', 0, 1, 3], ['Coup', 2, 2, 1]]],
+  'Danse de Crète': [[['Crétique', 1, 5, 4]], [['Crétique', 0, 2, 1], ['Bacchée', 0, 2, 1]]],
+};
+const NOTES = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'];
+// Couche : [instrument, rôle, énergie 0-2, volume, octave] — la mélodie, s'il y en a une, est la dernière.
+// ry : rythmes possibles ('' = rythme libre) ; pc : percussions de la longue et de la brève.
+const AMBIANCES = {
+  'Forum animé': { d: 'Marché romain, lyres et aulos.', te: [100, 114], rev: .35, ga: ['g-lydien', 'g-hypophrygien', 'mixolydien'], ry: ['Dactyle', 'Trochée'], pc: [1, 5], co: [['Lyre grave', 'basse', 1, .65], ['Lyre', 'arpege', 1, .55], ['Percussions', 'percu', 1, .8], ['Aulos', 'melodie', 1, .6]] },
+  'Épopée': { d: 'Récit d’Homère ou de Virgile, porté par l’hexamètre.', te: [92, 104], rev: .6, ga: ['g-dorien', 'g-phrygien'], ry: ['Hexamètre dactylique'], pc: [0, 1], co: [['Chœur grave', 'bourdon', 1, .7], ['Cithare', 'arpege', 0, .75], ['Percussions', 'percu', 1, .85], ['Aulos', 'melodie', 1, .6]] },
+  'Théâtre grec': { d: 'Chœur et aulos, au rythme de la parole.', te: [96, 110], rev: .5, ga: ['g-mixolydien', 'g-dorien', 'g-chromatique'], ry: ['Iambe', 'Trimètre iambique'], pc: [2, 3], co: [['Bourdon', 'bourdon', 0, .6], ['Cithare', 'arpege', 0, .7], ['Percussions', 'percu', 0, .75], ['Aulos', 'melodie', 1, .75]] },
+  'Banquet': { d: 'Soirée de musiciens, vive et légère.', te: [108, 122], rev: .4, ga: ['g-phrygien', 'g-lydien'], ry: ['Trochée', 'Choriambe'], pc: [5, 4], co: [['Lyre grave', 'basse', 1, .6], ['Cithare', 'arpege', 1, .65], ['Percussions', 'percu', 1, .75], ['Flûte de Pan (syrinx)', 'melodie', 2, .8]] },
+  'Temple': { d: 'Lent et solennel, avec gong et chœur.', te: [58, 68], rev: .9, ga: ['g-dorien', 'g-hypolydien'], ry: ['Spondée'], pc: [0, 6], co: [['Bourdon', 'bourdon', 0, .7], ['Chœur grave', 'bourdon', 1, .8], ['Percussions', 'gong', 0, .8], ['Flûte de Pan (syrinx)', 'melodie', 0, .8]] },
+  'Bataille': { d: 'Marche des légions, trompettes et tambours.', te: [124, 138], rev: .35, ga: ['g-dorien', 'phrygien majeur'], ry: ['Anapeste', 'Dactyle'], pc: [0, 1], co: [['Cornu', 'basse', 2, .7], ['Chœur grave', 'bourdon', 1, .7], ['Percussions', 'percu', 2, .95], ['Tuba romaine', 'melodie', 1, .75]] },
+  'Arène': { d: 'Jeux du cirque : orgue hydraulique et cuivres.', te: [112, 124], rev: .55, ga: ['g-lydien', 'g-hypophrygien'], ry: ['Dactyle', 'Crétique'], pc: [0, 2], co: [['Cornu', 'basse', 1, .65], ['Orgue hydraulique', 'arpege', 1, .55], ['Percussions', 'percu', 2, .85], ['Tuba romaine', 'melodie', 1, .75]] },
+  'Fête': { d: 'Danse rapide, tambourin et flûte.', te: [116, 128], rev: .3, ga: ['g-hypophrygien', 'pentatonique majeur'], ry: ['Crétique', 'Trochée', 'Dactyle'], pc: [1, 5], co: [['Lyre grave', 'basse', 2, .65], ['Lyre', 'arpege', 2, .5], ['Percussions', 'percu', 2, .85], ['Flûte de Pan (syrinx)', 'melodie', 2, .85]] },
+  'Campement tribal': { d: 'Veillée au feu, tambours et flûte en os.', te: [92, 106], rev: .3, ga: ['pentatonique mineur', 'g-phrygien'], ry: ['', 'Dactyle'], pc: [0, 1], co: [['Trompe tribale', 'basse', 0, .7], ['Feu de camp', 'nature', 0, .8], ['Percussions', 'percu', 2, .9], ['Flûte en os', 'melodie', 1, .8]] },
+  'Forêt': { d: 'Ruisseau, lyre et flûte de Pan.', te: [72, 84], rev: .55, ga: ['g-phrygien', 'pentatonique majeur'], ry: ['Ionique mineur', 'Choriambe'], pc: [1, 4], co: [['Flûte grave', 'bourdon', 1, .45], ['Lyre', 'arpege', 0, .65], ['Ruisseau', 'nature', 0, .8], ['Percussions', 'percu', 0, .5], ['Flûte de Pan (syrinx)', 'melodie', 1, .8]] },
+  'Nuit calme': { d: 'Grillons, harpe et flûte lointaine.', te: [62, 74], rev: .7, ga: ['g-hypodorien', 'g-phrygien'], ry: ['Iambe', 'Spondée'], pc: [1, 4], co: [['Bourdon', 'bourdon', 0, .55], ['Harpe antique', 'arpege', 0, .75], ['Grillons', 'nature', 0, .8], ['Percussions', 'percu', 0, .4], ['Flûte en os', 'melodie', 0, .75]] },
+  'Catacombes': { d: 'Souterrain sombre, vent et gong.', te: [52, 62], rev: 1, ga: ['g-mixolydien', 'g-dorien'], ry: ['Spondée'], pc: [0, 3], co: [['Bourdon', 'bourdon', 0, .9], ['Vent', 'nature', 0, .8], ['Percussions', 'gong', 1, .8], ['Chœur grave', 'melodie', 0, .7]] },
+  'Souk d’Orient': { d: 'Oud, ney et percussions vives.', te: [96, 112], rev: .4, ga: ['phrygien majeur', 'hijaz-kar', 'nahawand'], ry: ['', 'Crétique'], pc: [1, 5], co: [['Rebab', 'bourdon', 0, .4], ['Oud', 'arpege', 1, .8], ['Percussions', 'percu', 2, .85], ['Ney', 'melodie', 1, .8]] },
+  'Rome en 8 bits': { d: 'Le même décor, façon console rétro.', te: [112, 126], rev: .2, ga: ['g-phrygien', 'g-hypophrygien'], ry: ['Dactyle', 'Anapeste'], pc: [0, 4], co: [['Triangle 8 bits', 'basse', 1, .7], ['Pincé synthé', 'arpege', 1, .45], ['Percussions', 'percu', 1, .8], ['Carré 8 bits', 'melodie', 2, .8]] },
+};
+const LIBRES = [ // rythmes libres, en doubles croches [départ, longueur]
+  [[[0, 8], [8, 8]], [[0, 6], [6, 2], [8, 8]], [[2, 4], [6, 2], [8, 6]], [[0, 12]]],
+  [[[0, 3], [3, 1], [4, 4], [8, 6]], [[0, 4], [4, 2], [6, 2], [8, 4], [12, 4]], [[0, 6], [6, 2], [8, 3], [11, 1], [12, 4]], [[2, 2], [4, 4], [8, 2], [10, 2], [12, 4]]],
+  [[[0, 2], [2, 2], [4, 2], [6, 1], [7, 1], [8, 4], [12, 4]], [[0, 3], [3, 3], [6, 2], [8, 3], [11, 3], [14, 2]], [[0, 4], [4, 1], [5, 1], [6, 2], [8, 4], [12, 2], [14, 2]]]];
+
+/** Le mètre : mes = battements par mesure, per = nombre de mesures avant répétition, syl(i) = syllabes de la mesure i.
+ *  Une syllabe : { s: départ, l: durée, fort, longue }. Deux ou quatre brèves par battement selon le pied, jamais plus. */
+function metreDuPied(nom) {
+  const m = PIED[nom][0], pied = !m.includes(' '), u = .5, val = [...m.replace(/ /g, '')].reduce((a, c) => a + VALEUR[c], 0) * u;
+  const mes = nom === 'Trimètre iambique' ? 3 : pied ? { 2: 4, 1.5: 3, 2.5: 5, 3: 3 }[val] : 4, tours = pied ? mes / val : 1, total = pied ? mes : val, per = Math.round(total / mes);
+  const tout = []; let t = 0;
+  for (let k = 0; k < tours; k++) for (const g of m.split(' ')) { const acc = g.indexOf('L'); [...g].forEach((c, i) => { const l = VALEUR[c] * u; if (c !== '.') tout.push({ s: t, l, fort: i === acc, longue: c === 'L' }); t += l; }); }
+  return metreDepuis(tout, mes, per);
+}
+function metreDepuis(tout, mes, per) { return { mes, per, syl: i => tout.filter(x => Math.floor(x.s / mes + 1e-6) === i % per).map(x => ({ ...x, s: x.s - (i % per) * mes })) }; }
+function metreDesBlocs(R, mes) {
+  const src = R.notes[0].length ? R.notes[0] : R.notes[1], t = []; for (const n of src) if (!t.length || n.t - t.at(-1) > .45) t.push(n.t);
+  return metreDepuis(t.map((s, i) => { const l = (t[i + 1] ?? R.len) - s; return { s, l: Math.min(l, 2), fort: l >= 1, longue: l >= 1 }; }), mes, Math.round(R.len / mes));
 }
 
+/** Compose un morceau. o : { nom, gamme, ton, rythme, mesures, parties, intro, pont, outro, melodie, tempo, R, mes } */
+function composer(o) {
+  const A = AMBIANCES[o.nom], gamme = o.gamme || un(A.ga), ton = o.ton ?? (Math.random() < .5 ? MODE[gamme][2] : entier(0, 11)), g = GAMMES[gamme], n = g.length, dec = ton > 6 ? ton - 12 : ton;
+  const Q = g.includes(7) ? g.indexOf(7) : g.indexOf(6), rythme = o.rythme === 'auto' ? un(A.ry) : o.rythme, blocs = rythme === 'blocs', libre = !rythme;
+  const M = blocs ? metreDesBlocs(o.R, o.mes) : libre ? { mes: 4, per: 1 } : metreDuPied(rythme), mes = M.mes;
+  const arr = x => Math.ceil(x / M.per) * M.per, N = arr(o.mesures), I = o.intro ? arr(o.parties) : 0, B = o.pont ? arr(o.parties) : 0, O = o.outro ? arr(o.parties) : 0;
+  const deg = (inst, d) => INSTRUMENTS[inst].base + dec + 12 * Math.floor(d / n) + g[(d % n + n) % n];
+  // Phrases : A A' B A'' par blocs de `bl` mesures ; chaque phrase a son plan d'accords (degrés).
+  const bl = M.per > 1 ? M.per : N >= 8 ? 2 : 1, plan = () => Array.from({ length: bl }, (_, i) => i ? un([0, n - 1, 3 % n, Q]) : 0), H = { A: plan(), B: plan(), P: plan() };
+  H.B[0] = un([3 % n, n - 1, 0]); H.P[0] = un([Q, 3 % n]);
+  const lettre = (sec, i) => sec === 'pont' ? 'P' : Math.floor(i / bl) % 4 === 2 ? 'B' : 'A', h = (sec, i) => H[lettre(sec, i)][i % bl];
+  const motifs = { A: un(LIBRES[1]), B: un(LIBRES[1]), P: un(LIBRES[0]) };
+  const syl = (sec, i, e = 1) => libre ? (e === 1 ? motifs : motifsE[e])[lettre(sec, i)].map(([s, l]) => ({ s: s / 4, l: l / 4, fort: s % 8 === 0, longue: l >= 4 })) : M.syl(i);
+  const motifsE = [0, 1, 2].map(e => ({ A: un(LIBRES[e]), B: un(LIBRES[e]), P: un(LIBRES[Math.max(0, e - 1)]) }));
+
+  const roles = {
+    bourdon(sec, m, e, I) { const r = []; for (let i = 0; i < m; i++) { const d = e ? h(sec, i) : 0; r.push([i * mes, d, mes, .85], [i * mes, d + Q, mes, .5]); } return r; },
+    basse(sec, m, e) {
+      const r = []; for (let i = 0; i < m; i++) {
+        const S = syl(sec, i, e), d = h(sec, i), choix = S.filter((x, k) => !k || x.fort || e === 2 || e === 1 && x.longue && Math.random() < .5);
+        choix.forEach((x, k) => { const fin = choix[k + 1]?.s ?? mes; r.push([i * mes + x.s, k === 0 ? d : i === m - 1 && k === choix.length - 1 ? n - 1 : un([d, d, d + Q, d + n]), Math.min(fin - x.s, 2), x.fort ? .95 : .72]); });
+      } return r;
+    },
+    arpege(sec, m, e) {
+      const f = formes[sec === 'pont' ? 1 : 0], r = []; let k = 0;
+      for (let i = 0; i < m; i++) {
+        const S = syl(sec, i, 1), d = h(sec, i), T = e && !libre ? Array.from({ length: mes * 2 }, (_, j) => j / 2) : libre ? Array.from({ length: e ? 8 : 4 }, (_, j) => j * (e ? .5 : 1)) : S.map(x => x.s);
+        k = 0; for (const s of T) { const fort = S.some(x => x.s === s && x.fort); if (e < 2 && s && !fort && Math.random() < .14) { k++; continue; } r.push([i * mes + s, borne(f[k++ % f.length] + d, 0, 14), e ? .75 : 1.5, fort ? .9 : .62]); }
+      } return r;
+    },
+    melodie(sec, m, e) {
+      const nb = Math.max(1, Math.ceil(m / bl)), r = [];
+      for (let j = 0; j < nb; j++) {
+        const L = sec === 'pont' ? 'P' : sec === 'intro' || sec === 'outro' ? (j % 2 ? 'B' : 'A') : 'AABA'[j % 4], ph = phrase(L, e).map(x => [...x]), z = ph.at(-1), y = ph.at(-2), der = j === nb - 1;
+        if (z) if (der) { z[1] = z[1] > n + 2 && sec !== 'outro' ? 2 * n > 14 ? n : 2 * n : n; if (y) y[1] = z[1] + un([1, -1]); if (sec === 'outro' || sec === 'intro') z[2] = bl * mes - z[0]; } // conclusion sur la tonique
+        else if (j % 4 === 1) { z[1] = Q + (z[1] > n + 1 ? n : 0); if (y) y[1] = z[1] + un([1, -1]); } // réponse, en suspens sur la quinte
+        for (const x of ph) if (j * bl * mes + x[0] < m * mes) r.push([j * bl * mes + x[0], borne(x[1], 0, 14), x[2], x[3]]);
+      } return r;
+    },
+    percu(sec, m, e) {
+      const [pl, pb] = A.pc, r = [], z = m * mes, dernier = sec === 'outro' ? z - mes : z;
+      const plan = libre ? [[0, un([2, 3]), 0, .95], [pl === 0 ? 1 : pl, e === 2 ? 7 : 5, entier(0, 3), .7], [pb, 4, 2, .5]] : null;
+      for (let i = 0; i < m; i++) {
+        const maigre = sec === 'intro' && i < m / 2 || sec === 'pont' && i < m / 2, a = i * mes; // entrée progressive, pont allégé
+        if (libre) for (const [p, k, d, f] of plan) { if (maigre && p === pb) continue; for (let s = 0; s < 16; s++) if ((s + d) * k % 16 < k) r.push([a + s / 4, p, .2, f * (s % 4 ? .78 : 1)]); }
+        else for (const x of M.syl(i)) { if (maigre && !x.fort) continue; r.push([a + x.s, x.longue ? pl : pb, .2, x.fort ? 1 : x.longue ? .78 : .6]); }
+        if (e && !maigre && i % M.per === 0 && pl !== 0) r.push([a, 0, .2, .9]); // appui grave au début de chaque période
+        if (e === 2 && !maigre) for (let s = .5; s < mes; s++) r.push([a + s, 4, .2, .4]);
+      }
+      let l = r.filter(x => x[0] < dernier - 1e-6);
+      if (sec === 'outro') l.push([dernier, 0, .2, 1], [dernier, 7, .2, .7]);
+      else if (e || sec === 'intro') { const q = z - 1; l = l.filter(x => x[0] < q - 1e-6); for (let k = 0; k < 4; k++) l.push([q + k / 4, pl === 0 && k === 3 ? 0 : 1, .2, .5 + .15 * k]); } // relance vers la suite
+      return l;
+    },
+    gong(sec, m, e) {
+      const r = []; for (let i = 0; i < m; i++) { const S = libre ? syl(sec, i, 0) : M.syl(i); S.forEach((x, k) => { if (!k || x.fort && (e || i % 2)) r.push([i * mes + x.s, k ? A.pc[k % 2] : 0, .2, k ? .5 : .8]); }); if (i % 4 === 0) r.push([i * mes, 7, .2, .7]); }
+      if (sec === 'outro') return r.filter(x => x[0] < (m - 1) * mes).concat([[(m - 1) * mes, 0, .2, 1], [(m - 1) * mes, 7, .2, .8]]); return r;
+    },
+  };
+  const F = [[0, Q, n, n + 2, n, Q], [n, Q, 2, 0], [0, 2, Q, n, Q, 2], [0, Q, n + 2, n]], formes = [un(F), un(F)], memoP = {};
+  /** Une note par syllabe, comme dans le chant grec ; plus calme : on en saute ; plus vif : on dédouble des longues. */
+  function phrase(L, e) {
+    if (memoP[L + e]) return memoP[L + e];
+    const sec = L === 'P' ? 'pont' : 'boucle', i0 = L === 'B' ? 2 * bl : 0, T = [];
+    for (let i = 0; i < bl; i++) for (const x of syl(sec, i0 + i, e)) {
+      if (!libre && T.length && !x.fort && Math.random() < [.6, .12, .05][e]) continue;
+      if (!libre && x.l >= 1 && Math.random() < [0, .15, .35][e]) T.push([i * mes + x.s, x, i], [i * mes + x.s + x.l / 2, { ...x, fort: false }, i]); else T.push([i * mes + x.s, x, i]);
+    }
+    let d = L === 'P' ? n + un([1, 2, 3]) : un([Q, n, n, n + 2]), sens = un([1, -1]);
+    return memoP[L + e] = T.map(([t, x, i], k) => {
+      if (k) { if (Math.random() < .3) sens = -sens; d += sens * (Math.random() < .75 ? 1 : 2); if (d > 13 || d < 2) { sens = -sens; d = borne(d, 2, 13) + sens; } }
+      if (x.fort && Math.random() < .7) { const a = h(sec, i0 + i), st = [a, a + Q, a + n, a + n + Q].filter(s => s >= 0 && s <= 14); d = st.reduce((p, c) => Math.abs(c - d) < Math.abs(p - d) ? c : p, st[0]); }
+      return [t, d, Math.min((T[k + 1]?.[0] ?? bl * mes) - t, Math.max(x.l * 1.5, 1.5)), x.fort ? .92 : .74];
+    });
+  }
+
+  const cou = A.co.filter(c => (o.melodie || c[1] !== 'melodie') && !(blocs && c[0] === 'Percussions'));
+  const chant = cou.find(c => c[1] === 'melodie') || cou.find(c => c[1] === 'arpege') || cou.find(c => !['nature', 'percu', 'gong'].includes(c[1]));
+  const pistes = cou.map(c => {
+    const [inst, role, e, vol] = c, per = role === 'percu' || role === 'gong', type = per ? 'percu' : role === 'nature' ? 'nature' : 'melodie';
+    const conv = (l, t0 = 0) => l.map(([t, d, l, v]) => ({ t: t0 + t, d: per ? .2 : l * .96, v, m: per ? d : deg(inst, d) })), faire = (sec, m) => roles[role](sec, m, e);
+    const p = { inst, nom: inst, type, len: (N + B) * mes, vol, muet: false, solo: false, notes: [] }; if (type === 'nature') return p;
+    p.notes = conv(faire('boucle', N)); if (B) p.notes.push(...conv(faire('pont', B), N * mes));
+    const joue = k => k === 'rythme' ? per : c === chant;
+    if (I && joue(o.intro)) p.intro = conv(faire('intro', I)); if (O && joue(o.outro)) p.outro = conv(faire('outro', O));
+    if (O && role === 'arpege' && c === chant && o.outro === 'instrument') { const f = (O - 1) * mes; p.outro = p.outro.filter(x => x.t < f - 1e-6).concat(conv([[f, 0, mes, .9], [f + .12, Q, mes, .8], [f + .24, n, mes, .8]])); }
+    return p;
+  });
+  if (blocs) for (const [i, notes] of o.R.notes.entries()) if (notes.length) {
+    const jouer = Z => { const r = []; for (let a = 0; a < Z; a += o.R.len) for (const x of notes) if (a + x.t < Z - 1e-6) r.push({ ...x, t: a + x.t }); return r; };
+    pistes.push({ inst: 'Percussions', nom: 'Rythme, ligne ' + (i + 1), type: 'percu', rythme: { ligne: i + 1 }, len: o.R.len, vol: 1, muet: false, solo: false, notes, ...(I && o.intro === 'rythme' ? { intro: jouer(I * mes) } : {}), ...(O && o.outro === 'rythme' ? { outro: [...jouer((O - 1) * mes), { t: (O - 1) * mes, d: .2, m: 0, v: 1 }] } : {}) });
+  }
+  return { tempo: o.tempo || entier(...A.te), reverb: A.rev, gamme, ton, mes, mix: 2, pistes, forme: { intro: I * mes, boucle: (N + B) * mes, pont: B * mes, outro: O * mes, nom: o.nom, rythme: blocs ? 'mes blocs' : rythme || 'rythme libre' } };
+}
 /* ===== Fichiers MIDI ===== */
 const PPQ = 480;
-function ecrireMidi(tempo, G, pistes) {
+function ecrireMidi(tempo, G, pistes, mes = 4) {
   const vlq = n => { const r = [n & 127]; while (n >>= 7) r.unshift(n & 127 | 128); return r; };
   const txt = s => { const b = [...new TextEncoder().encode(s)]; return [...vlq(b.length), ...b]; };
   const bloc = (id, d) => [...id].map(c => c.charCodeAt(0)).concat([d.length >>> 24, d.length >>> 16 & 255, d.length >>> 8 & 255, d.length & 255], d);
   const us = Math.round(6e7 / tempo), fin = [0, 255, 47, 0];
-  const blocs = [bloc('MTrk', [0, 255, 3, ...txt('Aulos'), 0, 255, 81, 3, us >> 16, us >> 8 & 255, us & 255, 0, 255, 88, 4, 4, 2, 24, 8, ...fin])];
+  const blocs = [bloc('MTrk', [0, 255, 3, ...txt('Aulos'), 0, 255, 81, 3, us >> 16, us >> 8 & 255, us & 255, 0, 255, 88, 4, mes, 2, 24, 8, ...fin])];
   let canal = 0;
   for (const p of pistes) {
     const per = p.type === 'percu', c = per ? 9 : canal; if (!per) { canal = (canal + 1) % 16; if (canal === 9) canal = 10; }
@@ -555,7 +727,7 @@ function lireMidi(buf) {
   }
   if (!pistes.length) throw Error('Ce fichier MIDI ne contient aucune note');
   const L = Math.max(...pistes.map(p => p.len)); pistes.forEach(p => p.len = L);
-  return { tempo: borne(Math.round(tempo || 120), 40, 200), pistes };
+  return { tempo: borne(Math.round(tempo || 120), 40, 200), mix: 2, pistes };
 }
 function ecrireWav(sr, canaux, boucle) {
   const n = canaux[0].length, c = canaux.length, d = n * c * 2, v = new DataView(new ArrayBuffer(44 + d + (boucle ? 68 : 0))); let p = 0;
@@ -564,6 +736,19 @@ function ecrireWav(sr, canaux, boucle) {
   for (let i = 0; i < n; i++) for (const k of canaux) { v.setInt16(p, borne(k[i], -1, 1) * 32767, true); p += 2; }
   if (boucle) { s('smpl'); w4(60); [0, 0, 1e9 / sr | 0, 60, 0, 0, 0, 1, 0, 0, 0, 0, n, 0, 0].forEach(w4); }
   return v.buffer;
+}
+
+/** Archive ZIP sans compression : [[nom, ArrayBuffer]…] */
+function ecrireZip(fichiers) {
+  const T = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 8; k--;) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n; }), morceaux = [], central = []; let pos = 0;
+  for (const [nom, buf] of fichiers) {
+    const d = new Uint8Array(buf), t = new TextEncoder().encode(nom); let c = -1; for (const x of d) c = T[(c ^ x) & 255] ^ c >>> 8; c = ~c >>> 0;
+    const commun = v => { v.setUint16(0, 20, true); v.setUint16(2, 0x800, true); v.setUint32(6, 0x21 << 16, true); v.setUint32(10, c, true); v.setUint32(14, d.length, true); v.setUint32(18, d.length, true); v.setUint16(22, t.length, true); };
+    const a = new ArrayBuffer(30), z = new ArrayBuffer(46), va = new DataView(a), vz = new DataView(z); va.setUint32(0, 0x04034b50, true); commun(new DataView(a, 4)); vz.setUint32(0, 0x02014b50, true); vz.setUint16(4, 20, true); commun(new DataView(z, 6)); vz.setUint32(42, pos, true);
+    morceaux.push(a, t, d); central.push(z, t); pos += 30 + t.length + d.length;
+  }
+  const L = central.reduce((n, x) => n + x.byteLength, 0), f = new DataView(new ArrayBuffer(22)); f.setUint32(0, 0x06054b50, true); f.setUint16(8, fichiers.length, true); f.setUint16(10, fichiers.length, true); f.setUint32(12, L, true); f.setUint32(16, pos, true);
+  return new Blob([...morceaux, ...central, f.buffer], { type: 'application/zip' });
 }
 
 /* ===== Bruitages 8 bits enrichis ===== */
@@ -604,8 +789,8 @@ function rendreBruit(b) {
 }
 
 /* ===== Application ===== */
-const P = { tempo: 100, reverb: .45, gamme: null, ton: 0, pistes: [] };
-const S = { inst: 'Flûte de Pan (syrinx)', bas: 60, metro: false, lecture: false, rec: null, t0: 0, prog: 0, ids: 0 };
+const P = { tempo: 100, reverb: .45, gamme: null, ton: 0, mes: 4, mix: 2, forme: null, blocs: [[], []], pistes: [] };
+const S = { inst: 'Flûte de Pan (syrinx)', bas: 60, metro: false, lecture: false, rec: null, t0: 0, prog: 0, ids: 0, I: 0, fin: null, vue: 0 };
 let ctx, G, voieLive, voiePercu, voix = new Set(), histo = [];
 const voies = new Map(), tenues = new Map(), pluieLive = [];
 const dire = t => { $('#etat').textContent = t; };
@@ -634,8 +819,8 @@ const audible = (p, solo = P.pistes.some(x => x.solo)) => !p.muet && (!solo || p
 const latence = () => ctx ? (ctx.outputLatency || ctx.baseLatency || 0) : 0;
 const spb = () => 60 / P.tempo;
 const battement = (t = ctx.currentTime) => (t - S.t0) / spb();
-/** Durée au bout de laquelle toutes les pistes retombent ensemble (24 mesures au plus). */
-const cycle = () => { const l = P.pistes.filter(p => p.type !== 'nature').map(p => p.len), c = l.reduce(ppcm, 4); return c <= 96 ? c : Math.max(...l); };
+/** Durée au bout de laquelle toutes les pistes retombent ensemble (36 mesures au plus). */
+const cycle = () => { const l = P.pistes.filter(p => p.type !== 'nature').map(p => p.len), c = l.length ? l.reduce(ppcm) : P.mes; return c <= 144 ? c : Math.max(...l); };
 /** Notes de la piste qui commencent dans la fenêtre [a, b[. */
 function* fenetre(p, a, b, C) {
   for (let c = Math.max(0, Math.floor(a / C)); c * C < b; c++) for (let k = 0; k * p.len < C; k++) {
@@ -643,9 +828,17 @@ function* fenetre(p, a, b, C) {
     for (const n of p.notes) { const x = o + n.t; if (x >= a && x < b && k * p.len + n.t < C) yield [x, n]; }
   }
 }
+const C_ = () => S.rec && !S.rec.len ? 1e6 : cycle();
+/** Tout ce qui sonne entre a et b : l'intro une fois, la boucle, puis l'outro à partir de S.fin. */
+function* evenements(p, a, b, C) {
+  const I = S.I, E = S.fin ?? Infinity;
+  if (I && a < I) for (const n of p.intro || []) if (n.t >= a && n.t < b) yield [n.t, n];
+  if (b > I && a < E) for (const [x, n] of fenetre(p, Math.max(0, a - I), Math.min(b, E) - I, C)) yield [x + I, n];
+  if (b > E) for (const n of p.outro || []) if (E + n.t >= a && E + n.t < b) yield [E + n.t, n];
+}
 function planifier(pistes, a, b) {
-  const C = S.rec && !S.rec.len ? 1e6 : cycle();
-  for (const p of pistes) if (p.type !== 'nature') for (const [x, n] of fenetre(p, a, b, C)) {
+  const C = C_();
+  for (const p of pistes) if (p.type !== 'nature') for (const [x, n] of evenements(p, a, b, C)) {
     const t = Math.max(ctx.currentTime, S.t0 + x * spb()), v = sonner(G, p, n.m, t, n.v, voies.get(p.id).entree);
     v.stop(t + n.d * spb()); v.fin = t + n.d * spb() + 1; voix.add(v);
   }
@@ -666,7 +859,7 @@ function metroSeul() {
 }
 function ticMetro() {
   const h = (ctx.currentTime + (document.hidden ? 1.4 : .16) - M.t0) / spb();
-  for (let b = Math.ceil(M.prog - 1e-9); b < h; b++) M.clics.add(Object.assign(clic(G, Math.max(ctx.currentTime, M.t0 + b * spb()), b % 4 === 0), { fin: M.t0 + b * spb() + 1 }));
+  for (let b = Math.ceil(M.prog - 1e-9); b < h; b++) M.clics.add(Object.assign(clic(G, Math.max(ctx.currentTime, M.t0 + b * spb()), b % P.mes === 0), { fin: M.t0 + b * spb() + 1 }));
   M.prog = Math.max(M.prog, h); for (const c of M.clics) if (c.fin < ctx.currentTime) M.clics.delete(c);
 }
 let horloge;
@@ -675,29 +868,35 @@ function tic() {
   const h = battement(ctx.currentTime + (document.hidden ? 1.4 : .16));
   if (h > S.prog) {
     const cl = S.rec ? $('#clicp').checked : S.metro;
-    if (cl || S.prog < 0) for (let b = Math.ceil(S.prog - 1e-9); b < h; b++) if (b >= -4 && (cl || b < 0)) voix.add(Object.assign(clic(G, Math.max(ctx.currentTime, S.t0 + b * spb()), b % 4 === 0), { fin: S.t0 + b * spb() + 1 }));
+    if (cl || S.prog < 0) for (let b = Math.ceil(S.prog - 1e-9); b < h; b++) if ((cl || b < 0)) voix.add(Object.assign(clic(G, Math.max(ctx.currentTime, S.t0 + b * spb()), b % P.mes === 0), { fin: S.t0 + b * spb() + 1 }));
     planifier(P.pistes, Math.max(0, S.prog), h); S.prog = h;
   }
   for (const v of voix) if (v.fin < ctx.currentTime) voix.delete(v);
+  if (S.fin !== null && battement() > S.fin + (P.forme?.outro || 0) + .5) { stop(); return dire('Morceau terminé'); }
   if (S.rec) {
     const b = battement(ctx.currentTime - latence());
-    if (b < 0) dire(`On commence dans ${Math.ceil(-b)}…`); else dire(`Enregistrement : mesure ${Math.floor(b / 4) + 1}${S.rec.len ? ' sur ' + S.rec.len / 4 : ''}`);
+    if (b < 0) dire(`On commence dans ${Math.ceil(-b)}…`); else dire(`Enregistrement : mesure ${Math.floor(b / P.mes) + 1}${S.rec.len ? ' sur ' + S.rec.len / P.mes : ''}`);
     if (S.rec.len && b >= S.rec.len) { const L = S.rec.len, nv = finirPrise(L); planifier(nv, L, S.prog); }
   }
 }
 function demarrer(decompte) {
-  audio(); arreterSons(); S.lecture = true; S.t0 = ctx.currentTime + .12 + decompte * spb(); S.prog = -decompte;
+  audio(); arreterSons(); S.lecture = true; S.fin = null; S.I = S.rec ? 0 : P.forme?.intro || 0; S.t0 = ctx.currentTime + .12 + decompte * spb(); S.prog = -decompte;
   majVoies(); fonds(); clearInterval(horloge); horloge = setInterval(tic, 25); metroSeul(); tic(); boutons();
 }
 function arreterSons() { if (!ctx) return; for (const v of voix) v.couper ? v.couper() : v.stop(ctx.currentTime); voix.clear(); for (const [id, v] of voies) { v.fond?.stop(); v.vol.gain.setTargetAtTime(0, ctx.currentTime, .02); voies.delete(id); } }
-function stop() { if (S.rec) finirPrise(null); S.lecture = false; clearInterval(horloge); arreterSons(); metroSeul(); boutons(); }
-function boutons() { $('#lire').textContent = S.lecture && !S.rec ? 'Arrêter' : 'Lecture'; $('#rec').textContent = S.rec ? 'Terminer' : 'Enregistrer'; $('#lire').disabled = !!S.rec || (!P.pistes.length && !S.lecture); $('#sm').disabled = !P.pistes.some(p => p.notes.length); $('#sw').disabled = !P.pistes.length; $('#undo').disabled = !histo.length; $('#vide').disabled = !P.pistes.length; $('#comp').disabled = !!S.rec; $('#eff').disabled = !!S.rec || !derniere(); }
+/** Va jusqu'au bout de la boucle en cours, joue l'outro et s'arrête. */
+function terminer() {
+  if (!S.lecture || S.rec) return; const L = P.forme?.boucle || cycle();
+  S.fin = S.I + Math.max(1, Math.ceil((S.prog - S.I) / L)) * L; boutons(); dire(P.forme?.outro ? 'L’outro viendra à la fin de la boucle' : 'Arrêt à la fin de la boucle');
+}
+function stop() { if (S.rec) finirPrise(null); S.lecture = false; S.fin = null; clearInterval(horloge); arreterSons(); metroSeul(); boutons(); }
+function boutons() { $('#fin').disabled = !S.lecture || !!S.rec || S.fin !== null; $('#lw').hidden = !(P.forme?.intro || P.forme?.outro); $('#lire').textContent = S.lecture && !S.rec ? 'Arrêter' : 'Lecture'; $('#rec').textContent = S.rec ? 'Terminer' : 'Enregistrer'; $('#lire').disabled = !!S.rec || (!P.pistes.length && !S.lecture); $('#sm').disabled = !P.pistes.some(p => p.notes.length); $('#sw').disabled = !P.pistes.length; $('#undo').disabled = !histo.length; $('#vide').disabled = !P.pistes.length; $('#comp').disabled = !!S.rec; $('#eff').disabled = !!S.rec || !derniere(); }
 function changerTempo(x) {
   x = borne(Math.round(x) || 100, 40, 200);
   if (S.lecture) { const b = battement(); P.tempo = x; S.t0 = ctx.currentTime - b * spb(); S.prog = Math.max(S.prog, b); }
   else if (S.metro && ctx) { const b = (ctx.currentTime - M.t0) / spb(); P.tempo = x; M.t0 = ctx.currentTime - b * spb(); }
   else P.tempo = x;
-  $('#tempo').value = $('#tempoR').value = P.tempo; garder();
+  $('#tempo').value = $('#tempoR').value = P.tempo; noterForme(); garder();
 }
 
 /* ----- Jouer ----- */
@@ -727,14 +926,25 @@ function noteOff(src) {
 const toutLacher = () => [...tenues.keys()].forEach(noteOff);
 
 /* ----- Enregistrer ----- */
+let dureeChoisie = false; // vrai dès que la durée a été réglée à la main
+const mesures = n => `${n} mesure${n > 1 ? 's' : ''}`;
+/** Durées proposées : des mesures, et des tours complets du rythme antique s'il y en a un. */
+function majDurees() {
+  const s = $('#duree'), a = s.value || '16', v = a[0] === 'r' ? a : String(Math.round(a / (majDurees.mes || 4)) * P.mes); majDurees.mes = P.mes; s.textContent = '';
+  if (R) { const g = document.createElement('optgroup'); g.label = 'Selon le rythme antique'; for (const k of [1, 2, 3]) g.append(new Option(`${k} tour${k > 1 ? 's' : ''} de rythme (${mesures(R.len * k / P.mes)})`, 'r' + k)); s.append(g); }
+  const g = document.createElement('optgroup'); g.label = 'En mesures'; g.append(new Option('Libre', '0')); for (const m of [1, 2, 3, 4, 6, 8, 9, 12, 18]) g.append(new Option(mesures(m), m * P.mes)); s.append(g);
+  $('#mes').value = P.mes; const T = $('#temps'); if (T.children.length !== P.mes) { T.textContent = ''; for (let i = 0; i < P.mes; i++) T.append(document.createElement('i')); }
+  s.value = R && !dureeChoisie ? 'r1' : !R && v[0] === 'r' ? String(4 * P.mes) : v; if (!R && v[0] === 'r') dureeChoisie = false;
+}
+const dureePrise = () => { const v = $('#duree').value; return v[0] === 'r' ? R.len * +v[1] : +v; };
 function enregistrer() {
   if (S.rec) return stop();
   audio(); if (S.lecture) stop();
-  S.rec = { notes: [], percu: [], len: +$('#duree').value }; demarrer(4);
+  S.rec = { notes: [], percu: [], len: dureePrise() }; demarrer(P.mes);
 }
 function finirPrise(L) {
   const r = S.rec, b = battement(ctx.currentTime - latence()), q = +$('#caler').value; S.rec = null;
-  L ??= r.len || Math.max(4, Math.ceil((b - .3) / 4) * 4);
+  L ??= r.len || Math.max(P.mes, Math.ceil((b - .3) / P.mes) * P.mes);
   const nv = [], prise = derniere() + 1;
   for (const [notes, type, inst] of [[r.notes, 'melodie', S.instRec ?? S.inst], [r.percu, 'percu', 'Percussions']]) {
     if (!notes.length) continue;
@@ -783,10 +993,10 @@ $('#clavier').addEventListener('pointerdown', e => { if (e.button) return; e.pre
 $('#clavier').addEventListener('pointermove', e => { if (!doigts.has(e.pointerId)) return; const t = toucheSous(e); if (t && t[0] !== doigts.get(e.pointerId)) { doigts.set(e.pointerId, t[0]); noteOn('d' + e.pointerId, S.bas + t[0], t[1]); } });
 for (const n of ['pointerup', 'pointercancel']) $('#clavier').addEventListener(n, e => { doigts.delete(e.pointerId); noteOff('d' + e.pointerId); });
 $('#clavier').addEventListener('contextmenu', e => e.preventDefault());
-const saisie = e => e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input[type=number],select') || !$('#p2').hidden;
+const saisie = e => e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input[type=number],select') 
 addEventListener('keydown', e => {
   if (saisie(e)) return;
-  const i = CODES.indexOf(e.code), p = /^Numpad[1-8]$/.test(e.code) ? +e.code[6] - 1 : -1;
+  if (!$('#p2').hidden) return; const jeu = !$('#p1').hidden, i = jeu ? CODES.indexOf(e.code) : -1, p = jeu && /^Numpad[1-8]$/.test(e.code) ? +e.code[6] - 1 : -1;
   if (i >= 0) { e.preventDefault(); if (!e.repeat) noteOn(e.code, S.bas + i, .85); }
   else if (p >= 0) { e.preventDefault(); if (!e.repeat) frapper(p, e.code); }
   else if (e.code === 'Space' && !e.repeat && !e.target.matches('button,input')) { e.preventDefault(); $('#lire').click(); }
@@ -806,6 +1016,7 @@ const cv = $('#pluie'), cx = cv.getContext('2d');
 function animer() {
   requestAnimationFrame(animer);
   if (!$('#p2').hidden) return;
+  if (!$('#p3').hidden) dessinerPartition();
   const W = cv.clientWidth, H = cv.clientHeight, r = devicePixelRatio || 1, now = performance.now();
   if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
   cx.setTransform(r, 0, 0, r, 0, 0); cx.clearRect(0, 0, W, H);
@@ -813,11 +1024,11 @@ function animer() {
   const act = new Map(), vit = H / 4; // 4 battements visibles
   const barre = (m, y, h, c, a) => { const i = m - S.bas; if (i < 0 || i > 24 || h <= 0) return; const [x, l] = geo(i); cx.globalAlpha = a; cx.fillStyle = c; cx.beginPath(); cx.roundRect(x * W / 100 + 2, y, l * W / 100 - 4, Math.max(3, h - 2), 4); cx.fill(); cx.globalAlpha = 1; };
   if (S.lecture) {
-    const b = battement(ctx.currentTime - latence()), C = S.rec && !S.rec.len ? 1e6 : cycle(), solo = P.pistes.some(p => p.solo);
-    cx.fillStyle = '#ffffff14'; for (let x = Math.ceil(b); x < b + 4; x++) cx.fillRect(0, H - (x - b) * vit, W, x % 4 ? 1 : 2);
+    const b = battement(ctx.currentTime - latence()), C = C_(), solo = P.pistes.some(p => p.solo);
+    cx.fillStyle = '#ffffff14'; for (let x = Math.ceil(b); x < b + 4; x++) cx.fillRect(0, H - (x - b) * vit, W, x % P.mes ? 1 : 2);
     for (const p of P.pistes) if (p.type !== 'nature' && audible(p, solo)) {
       const c = COULEURS[familleDe(p)];
-      for (const [x, n] of fenetre(p, Math.max(0, b - 16), b + 4, C)) {
+      for (const [x, n] of evenements(p, Math.max(0, b - 16), b + 4, C)) {
         if (p.type === 'percu') { if (x <= b && b - x < .2) eclat[n.m] = Math.max(eclat[n.m], now - 40); continue; }
         if (x + n.d < b) continue; if (x <= b) act.set(n.m, [c, false]);
         const bas = H - Math.max(0, x - b) * vit, haut = H - (x + n.d - b) * vit; barre(n.m, haut, bas - haut, c, .85);
@@ -825,12 +1036,12 @@ function animer() {
     }
   }
   const bt = S.lecture ? battement(ctx.currentTime - latence()) : S.metro && ctx ? (ctx.currentTime - latence() - M.t0) / spb() : -9;
-  [...$('#temps').children].forEach((e, i) => e.classList.toggle('on', bt >= -4 && ((Math.floor(bt) % 4) + 4) % 4 === i));
+  [...$('#temps').children].forEach((e, i) => e.classList.toggle('on', bt >= -P.mes && ((Math.floor(bt) % P.mes) + P.mes) % P.mes === i));
   const px = vit / spb() / 1000; // les notes jouées en direct montent
   for (let i = pluieLive.length; i--;) { const n = pluieLive[i], bas = n.z ? H - (now - n.z) * px : H, haut = H - (now - n.a) * px; if (bas < 0) { pluieLive.splice(i, 1); continue; } barre(n.m, haut, bas - haut, n.coul, .5); }
   for (const d of demo) if (now >= d.a && now < d.z) act.set(d.m, [COULEURS[INSTRUMENTS[S.inst].f], true]);
-  const pr = P.pistes.find(p => p.rythme), pos = pr && S.lecture && audible(pr) ? battement(ctx.currentTime - latence()) : -1, x = pos >= 0 ? pos % pr.len % pr.rythme.un : -1;
-  $('#schema').querySelectorAll('i').forEach((e, i) => { const y = pr?.nom === $('#pied').value ? pr.rythme.syl[i] : null; e.classList.toggle('on', !!y && x >= y[0] && x < y[0] + y[1] * .8); });
+  const pos = R && S.lecture ? battement(ctx.currentTime - latence()) : -1, xc = pos >= S.I && pos < (S.fin ?? Infinity) ? (pos - S.I) % R.len % R.tour : -1;
+  $('#curseur').hidden = xc < 0 || xc > R.un; if (xc >= 0) $('#curseur').style.transform = `translateX(${xc * pxB}px)`;
   for (const l of tenues.values()) for (const h of l) if (!h.percu) act.set(h.m, [h.coul, true]);
   touches.forEach((d, i) => { const a = act.get(S.bas + i); d.classList.toggle('on', !!a); d.classList.toggle('live', !!a?.[1]); if (a) d.style.setProperty('--c', a[0]); });
   [...$('#pads').children].forEach((b, i) => b.classList.toggle('on', now - eclat[i] < 110));
@@ -841,20 +1052,22 @@ const copie = () => JSON.stringify(P);
 function memoriser() { histo.push(copie()); if (histo.length > 40) histo.shift(); }
 function garder() { try { localStorage.setItem('aulos', copie()); } catch { } }
 function charger(o) {
-  Object.assign(P, P.fixe ? {} : { gamme: null, ton: 0 }, o); if (P.gamme && !GAMMES[P.gamme]) P.gamme = null; P.pistes.forEach(p => { p.id = ++S.ids; const n = ANCIENS_NOMS[p.inst]; if (n) { if (p.nom === p.inst) p.nom = n; p.inst = n; } }); if (G) G.reverb.gain.value = P.reverb;
-  $('#rev').value = P.reverb; changerTempo(P.tempo); montrerGamme(); afficherPistes(); boutons();
+  Object.assign(P, { blocs: [[], []], mes: 4, forme: null }, P.fixe ? {} : { gamme: null, ton: 0 }, o); choisi = null; for (const p of P.pistes) if (p.rythme && !p.rythme.ligne) delete p.rythme;
+  if (o.pistes.length && o.mix !== 2) for (const p of P.pistes) p.vol = borne(p.vol / (p.type === 'percu' ? 1.625 : { 'Lyre grave': .355, 'Lyre': .8 }[p.inst] || 1), 0, 1.5); // ancien mixage : même volume entendu
+  P.mix = 2; if (P.gamme && !GAMMES[P.gamme]) P.gamme = null; P.pistes.forEach(p => { p.id = ++S.ids; const n = ANCIENS_NOMS[p.inst]; if (n) { if (p.nom === p.inst) p.nom = n; p.inst = n; } }); if (G) G.reverb.gain.value = P.reverb;
+  $('#rev').value = P.reverb; changerTempo(P.tempo); montrerGamme(); majRythme(); boutons();
 }
 /** Remplace le morceau en gardant la lecture si elle était en cours. */
 function remplacer(f) { const l = S.lecture; if (l) stop(); memoriser(); f(); if (l && P.pistes.length) demarrer(0); boutons(); }
 function afficherPistes() {
-  const z = $('#pistes'); z.textContent = '';
-  if (!P.pistes.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Aucune piste. Enregistrez-vous, ou composez un accompagnement pour jouer par-dessus.'; z.append(p); }
+  S.vue++; const z = $('#pistes'); z.textContent = '';
+  if (!P.pistes.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Aucune piste. Enregistrez-vous, ou laissez l’onglet Composer inventer un morceau.'; z.append(p); }
   for (const p of P.pistes) {
     const d = document.createElement('div'); d.className = 'piste'; d.style.setProperty('--c', COULEURS[familleDe(p)]);
-    const b = document.createElement('b'), s = document.createElement('small'); if (p.type === 'melodie') { const l = listeInst(); l.value = p.inst; l.setAttribute('aria-label', 'Instrument de la piste'); l.onchange = () => { p.inst = p.nom = l.value; const v = voies.get(p.id); if (v) { v.vol.gain.setTargetAtTime(0, ctx.currentTime, .03); voies.delete(p.id); } majVoies(); afficherPistes(); }; b.append(l); } else b.textContent = p.nom; s.textContent = p.type === 'nature' ? 'fond continu' : `${p.len / 4} mesure${p.len > 4 ? 's' : ''}, ${p.notes.length} note${p.notes.length > 1 ? 's' : ''}`; b.append(s); d.append(b);
-    for (const [t, k] of [['Muet', 'muet'], ['Solo', 'solo']]) { const x = document.createElement('button'); x.textContent = t; x.setAttribute('aria-pressed', p[k]); x.onclick = () => { p[k] = !p[k]; x.setAttribute('aria-pressed', p[k]); majVoies(); garder(); }; d.append(x); }
+    const b = document.createElement('b'), s = document.createElement('small'); if (p.type === 'melodie') { const l = listeInst(); l.value = p.inst; l.setAttribute('aria-label', 'Instrument de la piste'); l.onchange = () => { p.inst = p.nom = l.value; const v = voies.get(p.id); if (v) { v.vol.gain.setTargetAtTime(0, ctx.currentTime, .03); voies.delete(p.id); } majVoies(); afficherPistes(); }; b.append(l); } else b.textContent = p.nom; s.textContent = p.type === 'nature' ? 'fond continu' : `${mesures(+(p.len / P.mes).toFixed(1))}, ${p.notes.length} note${p.notes.length > 1 ? 's' : ''}`; b.append(s); d.append(b);
+    for (const [t, k] of [['Muet', 'muet'], ['Solo', 'solo']]) { const x = document.createElement('button'); x.textContent = t; x.setAttribute('aria-pressed', p[k]); x.onclick = () => { p[k] = !p[k]; x.setAttribute('aria-pressed', p[k]); S.vue++; majVoies(); garder(); }; d.append(x); }
     const v = document.createElement('input'); Object.assign(v, { type: 'range', min: 0, max: 1.5, step: .01, value: p.vol }); v.setAttribute('aria-label', 'Volume de ' + p.nom); v.oninput = () => { p.vol = +v.value; majVoies(); garder(); }; d.append(v);
-    const r = document.createElement('button'); r.textContent = 'Retirer'; r.disabled = !!S.rec; r.onclick = () => { memoriser(); P.pistes = P.pistes.filter(x => x !== p); if (!P.pistes.length && S.lecture && !S.rec) stop(); majVoies(); afficherPistes(); boutons(); }; d.append(r); z.append(d);
+    const r = document.createElement('button'); r.textContent = 'Retirer'; r.disabled = !!S.rec; r.onclick = () => { memoriser(); P.pistes = P.pistes.filter(x => x !== p); if (p.rythme) { P.blocs[p.rythme.ligne - 1] = []; choisi = null; majRythme(); } if (!P.pistes.length && S.lecture && !S.rec) stop(); majVoies(); afficherPistes(); boutons(); }; d.append(r); z.append(d);
   }
   garder();
 }
@@ -865,6 +1078,7 @@ function remplirGroupes(sel, groupes, texte) { for (const t in groupes) { const 
 $('#gam').append(new Option('Libre (toutes les touches)', '')); remplirGroupes($('#gam'), MODES, (k, m) => m[0]);
 NOTES.forEach((n, i) => $('#ton').append(new Option(n, i)));
 function montrerGamme() {
+  if (P.fixe && P.gamme) { $('#cg').value = P.gamme; $('#ct').value = P.ton; } else if (!P.gamme) $('#cg').value = '';
   $('#gam').value = P.gamme || ''; $('#ton').value = P.ton; $('#ton').disabled = $('#eg').disabled = $('#bloc').disabled = !P.gamme;
   $('#gdesc').textContent = P.gamme ? `${nomsGamme(P.ton, P.gamme).join(' · ')}. ${P.ton === MODE[P.gamme][2] ? MODE[P.gamme][3] : MODE[P.gamme][3].replace(/ ?De \S+ à [^.:]*(\.| : c’est)/, (_, f) => f === '.' ? '' : ' C’est').trim()}` : 'Choisissez un mode : les touches qui n’en font pas partie seront grisées.';
   toutLacher(); dessinerClavier();
@@ -878,41 +1092,162 @@ $('#eg').onclick = () => {
   demo = suite.map((d, i) => { const v = sonner(G, p, m0 + d, t + i * .36, .85, voieLive.entree); v.stop(t + i * .36 + .32); demoVoix.push(v); return { m: m0 + d, a: now + i * 360, z: now + i * 360 + 320 }; });
 };
 
-/* ----- Rythmes antiques ----- */
+/* ----- Rythmes antiques : des blocs sur deux lignes ----- */
+let R = null, pxB = 40, choisi = null; // choisi : [ligne, rang] du bloc en cours de modification
 remplirGroupes($('#pied'), PIEDS, k => k);
 for (const [s, d] of [['#pl', 0], ['#pb', 1]]) { PERCUS.forEach((n, i) => $(s).append(new Option(n, i))); $(s).value = d; }
+$('#modele').append(new Option('Choisir…', '')); for (const k in MODELES) $('#modele').append(new Option(k));
+const blocChoisi = () => choisi && P.blocs[choisi[0]][choisi[1]];
+const reglages = () => ({ pied: $('#pied').value, longue: +$('#pl').value, breve: +$('#pb').value, u: +$('#pu').value });
 function montrerPied() {
   const [m, d] = PIED[$('#pied').value], z = $('#schema'); z.textContent = ''; $('#pdesc').textContent = d;
   for (const g of m.split(' ')) { const s = document.createElement('span'); for (const c of g) if (c !== '.') { const e = document.createElement('i'); e.className = c === 'L' ? 'l' : 'b'; s.append(e); } if (s.children.length) z.append(s); }
-  z.setAttribute('role', 'img'); z.setAttribute('aria-label', m.replace(/L/g, 'longue ').replace(/b/g, 'brève ').replace(/\./g, ''));
+  // On ne propose que les sons réellement joués par ce bloc.
+  const L = m.includes('L'), B = /[bd]/.test(m), genre = m.includes('b') ? 'b' : L ? 'L' : B ? 'd' : '.';
+  $('#ll').hidden = !L; $('#lb').hidden = !B; $('#ll span').textContent = B ? 'Longue' : 'Percussion'; $('#lb span').textContent = !L ? 'Percussion' : m.includes('b') ? 'Brève' : 'Coups rapides';
+  const [q, ...t] = { b: ['Une brève vaut', 'une croche', 'une double croche', 'une noire'], L: ['Une longue vaut', 'une noire', 'une croche', 'une blanche'], d: ['Un coup vaut', 'une double croche', 'une triple croche', 'une croche'], '.': ['Durée', '2 temps', '1 temps', '4 temps'] }[genre];
+  $('#lu span').textContent = q; t.forEach((x, i) => { $('#pu').options[i].text = x; });
+  z.setAttribute('role', 'img'); z.setAttribute('aria-label', m.replace(/L/g, 'longue ').replace(/b/g, 'brève ').replace(/d/g, 'coup rapide ').replace(/\./g, ''));
 }
-$('#pied').onchange = e => { montrerPied(); e.target.blur(); }; for (const s of ['#pl', '#pb', '#pu']) $(s).onchange = e => e.target.blur();
-$('#poser').onclick = () => {
-  if (S.rec) return dire('Terminez la prise avant d’installer un rythme');
-  const p = pisteRythme($('#pied').value, +$('#pl').value, +$('#pb').value, +$('#pu').value); p.id = ++S.ids;
-  if (S.lecture) stop(); memoriser(); const i = P.pistes.findIndex(x => x.rythme); if (i >= 0) P.pistes[i] = p; else P.pistes.push(p);
-  afficherPistes(); demarrer(0); dire(`${p.nom} installé. Jouez par-dessus, ou enregistrez.`);
-};
-montrerPied();
+/** Recalcule les pistes de rythme à partir des blocs, sans arrêter la lecture. */
+function majRythme() {
+  R = assembler(P.blocs, P.mes);
+  for (const l of [1, 2]) {
+    const i = P.pistes.findIndex(p => p.rythme?.ligne === l), notes = R?.notes[l - 1], plein = P.blocs[l - 1].length;
+    if (!plein) { if (i >= 0) P.pistes.splice(i, 1); }
+    else if (i >= 0) Object.assign(P.pistes[i], { notes, len: R.len });
+    else P.pistes.push({ id: ++S.ids, inst: 'Percussions', nom: 'Rythme, ligne ' + l, type: 'percu', rythme: { ligne: l }, len: R.len, vol: 1, muet: false, solo: false, notes });
+  }
+  if (S.lecture && !S.rec && !P.pistes.length) stop();
+  majVoies(); afficherPistes(); dessinerBlocs(); boutons();
+}
+/** Toute modification des blocs passe par ici : elle peut être annulée, et la musique démarre au premier bloc. */
+function modifier(f) { memoriser(); const vide = !P.blocs.flat().length; f(); majRythme(); if (vide && P.blocs.flat().length && !S.lecture) demarrer(0); }
+function dessinerBlocs() {
+  const Z = $('#lignes'), lignes = Z.querySelectorAll('.ligne'), larg = $('#frise').clientWidth - 16, un = R?.un || 8;
+  pxB = Math.max(40, larg / un); Z.style.width = un * pxB + 'px'; Z.style.setProperty('--mes', P.mes * pxB + 'px');
+  lignes.forEach((z, l) => {
+    z.textContent = ''; z.classList.toggle('vide', !P.blocs[l].length); z.dataset.v = `Ligne ${l + 1} : vide`;
+    const D = R?.D[l]; if (!D) return;
+    for (let k = 0; k < un - 1e-6; k += D) { let t = k; P.blocs[l].forEach((b, i) => { if (t < un - 1e-6) z.append(vueBloc(b, l, i, t, Math.min(dureeBloc(b), un - t), k > 0)); t += dureeBloc(b); }); }
+  });
+  const b = blocChoisi(); $('#ajout').hidden = !!b; $('#edit').hidden = !b; $('#quoi').textContent = b ? 'Bloc choisi' : 'Nouveau bloc';
+  if (b) { $('#pied').value = b.pied; $('#pl').value = b.longue; $('#pb').value = b.breve; $('#pu').value = String(b.u).replace(/^0/, ''); $('#bn').textContent = b.n + ' fois'; $('#bm').disabled = b.n <= 1; $('#bp').disabled = b.n >= 16; $('#bg').disabled = !choisi[1]; $('#bd').disabled = choisi[1] >= P.blocs[choisi[0]].length - 1; }
+  montrerPied(); majDurees(); majBlocsCompo(); noterForme(); $('#rvide').disabled = !P.blocs.flat().length;
+  $('#rnote').textContent = !R ? 'Ajoutez un bloc : il tourne aussitôt en boucle. La ligne 2 se superpose à la ligne 1.'
+    : `Cliquez sur un bloc pour le modifier, ou glissez-le pour le déplacer. La ligne la plus courte se répète (en pâle).${R.pause ? ' Une courte pause complète la dernière mesure.' : ''}`;
+}
+function vueBloc(b, l, i, t, d, echo) {
+  const e = document.createElement(echo ? 'div' : 'button'); e.className = 'bloc' + (echo ? ' echo' : ''); e.style.left = t * pxB + 'px'; e.style.width = d * pxB + 'px';
+  const n = document.createElement('b'); n.textContent = b.pied + (b.n > 1 ? ' × ' + b.n : ''); e.append(n);
+  let x = 0; for (let k = 0; k < b.n; k++) for (const c of PIED[b.pied][0].replace(/ /g, '')) { const w = VALEUR[c] * b.u * pxB; if (c !== '.') { const s = document.createElement('i'); s.className = c === 'L' ? 'l' : c; s.style.left = x + 2 + 'px'; s.style.width = Math.max(2, w - 4) + 'px'; e.append(s); } x += w; }
+  if (echo) { e.setAttribute('aria-hidden', 'true'); return e; }
+  e.title = b.pied + ([['longue', /L/], ['breve', /[bd]/]].filter(([, x]) => x.test(PIED[b.pied][0])).map(([k], i) => (i ? ', ' : ' : ') + PERCUS[b[k]]).join('')); e.setAttribute('aria-pressed', !!choisi && choisi[0] === l && choisi[1] === i);
+  const choisir = () => { choisi = choisi && choisi[0] === l && choisi[1] === i ? null : [l, i]; dessinerBlocs(); };
+  e.onclick = v => { if (v.detail === 0) choisir(); }; // clavier
+  e.onpointerdown = v => {
+    if (v.button) return; e.setPointerCapture(v.pointerId); const x0 = v.clientX, y0 = v.clientY; let tire = false, cible = null;
+    const lignes = [...document.querySelectorAll('.ligne')];
+    e.onpointermove = m => {
+      if (!tire && Math.hypot(m.clientX - x0, m.clientY - y0) < 7) return; tire = true; e.classList.add('tire'); e.style.transform = `translate(${m.clientX - x0}px,${m.clientY - y0}px)`;
+      const r1 = lignes[1].getBoundingClientRect(), L = m.clientY > r1.top - 4 ? 1 : 0, g = lignes[L].getBoundingClientRect().left, pos = (m.clientX - g) / pxB; let t = 0, k = 0;
+      P.blocs[L].forEach((c, j) => { const w = dureeBloc(c); if (c !== b && pos > t + w / 2) k++; t += w; }); cible = [L, k]; lignes.forEach((z, j) => z.classList.toggle('cible', j === L));
+    };
+    const fin = ok => { e.onpointermove = e.onpointerup = e.onpointercancel = null; lignes.forEach(z => z.classList.remove('cible')); if (!tire) return ok && choisir(); if (!ok || !cible || cible[0] === l && cible[1] === i) return dessinerBlocs(); modifier(() => { const [c] = P.blocs[l].splice(i, 1); P.blocs[cible[0]].splice(cible[1], 0, c); choisi = null; }); };
+    e.onpointerup = () => fin(true); e.onpointercancel = () => fin(false);
+  };
+  return e;
+}
+for (const s of ['#pied', '#pl', '#pb', '#pu']) $(s).onchange = e => { const b = blocChoisi(); if (b) modifier(() => Object.assign(b, reglages())); else montrerPied(); e.target.blur(); };
+for (const b of $('#ajout').children) b.onclick = () => modifier(() => { const l = P.blocs[+b.dataset.l], n = reglages(), z = l.at(-1); if (z && z.n < 16 && ['pied', 'u', ...(/L/.test(PIED[n.pied][0]) ? ['longue'] : []), ...(/[bd]/.test(PIED[n.pied][0]) ? ['breve'] : [])].every(k => z[k] === n[k])) z.n++; else l.push({ ...n, n: 1 }); });
+const surBloc = (s, f) => $(s).onclick = () => { const b = blocChoisi(); if (b) modifier(() => f(b, P.blocs[choisi[0]], choisi[1])); };
+surBloc('#bm', b => { b.n = Math.max(1, b.n - 1); }); surBloc('#bp', b => { b.n = Math.min(16, b.n + 1); });
+const pousser = (l, i, d) => { [l[i], l[i + d]] = [l[i + d], l[i]]; choisi[1] += d; };
+surBloc('#bg', (b, l, i) => pousser(l, i, -1)); surBloc('#bd', (b, l, i) => pousser(l, i, 1));
+surBloc('#bl', (b, l, i) => { l.splice(i, 1); const a = 1 - choisi[0]; P.blocs[a].push(b); choisi = [a, P.blocs[a].length - 1]; });
+surBloc('#bc', (b, l, i) => { l.splice(i + 1, 0, { ...b }); choisi[1]++; }); surBloc('#br', (b, l, i) => { l.splice(i, 1); choisi = null; });
+$('#bf').onclick = () => { choisi = null; dessinerBlocs(); };
+$('#rvide').onclick = () => modifier(() => { P.blocs = [[], []]; choisi = null; });
+$('#modele').onchange = e => { const m = MODELES[e.target.value]; e.target.value = ''; e.target.blur(); if (m) modifier(() => { choisi = null; P.blocs = m.map(l => l.map(([pied, longue, breve, n]) => ({ pied, longue, breve, n, u: .5 }))); }); };
+addEventListener('resize', () => dessinerBlocs());
 
 /* ----- Fichiers ----- */
-function telecharger(donnees, nom, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([donnees], { type })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+function telecharger(donnees, nom, type) { if (donnees instanceof Blob) type = donnees.type || 'audio/wav'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([donnees], { type })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 function sauverMidi() {
   const solo = P.pistes.some(p => p.solo), l = P.pistes.filter(p => p.notes.length && audible(p, solo));
   if (!l.length) return dire('Toutes les pistes sont muettes');
-  telecharger(ecrireMidi(P.tempo, cycle(), l), 'aulos.mid', 'audio/midi');
+  const f = P.forme && (P.forme.intro || P.forme.outro) ? deployer(1) : null;
+  telecharger(f ? ecrireMidi(P.tempo, f.T, l.map(p => ({ ...p, len: f.T, notes: f.notes(p) })), P.mes) : ecrireMidi(P.tempo, cycle(), l, P.mes), 'aulos.mid', 'audio/midi');
   dire(P.pistes.some(p => p.type === 'nature') ? 'MIDI téléchargé, sans le fond naturel : ce format ne contient que des notes' : 'MIDI téléchargé');
 }
-/** Joue la boucle deux fois hors ligne et garde le second tour : les résonances franchissent le raccord. */
-async function rendreWav() {
-  const sr = 44100, C = cycle(), n = Math.round(C * spb() * sr), o = new OfflineAudioContext(2, n * 2, sr), g = creerGraphe(o, P.reverb), solo = P.pistes.some(p => p.solo);
+/** Met le morceau à plat : intro, `tours` boucles, outro. */
+function deployer(tours) {
+  const { intro: I = 0, outro: O = 0 } = P.forme || {}, L = P.forme?.boucle || cycle(), Z = L * tours, C = Math.max(cycle(), L);
+  return { I, L, O, T: I + Z + O, notes: p => [...(p.intro || []), ...[...fenetre(p, 0, Z, C)].map(([x, n]) => ({ ...n, t: x + I })), ...(p.outro || []).map(n => ({ ...n, t: n.t + I + Z }))] };
+}
+/** Calcule le son hors ligne. La boucle est jouée deux fois et on garde le second tour : les résonances franchissent le raccord. */
+async function rendreWav(quoi = 'boucle') {
+  const sr = 44100, pas = Math.round(spb() * sr), seule = quoi === 'boucle', f = seule ? { I: 0, L: cycle(), O: 0, T: cycle() * 2, notes: p => [...fenetre(p, 0, cycle() * 2, cycle())].map(([x, n]) => ({ ...n, t: x })) } : deployer(2);
+  const queue = seule ? 0 : 3 * sr, N = f.T * pas + queue, o = new OfflineAudioContext(2, N, sr), g = creerGraphe(o, P.reverb), solo = P.pistes.some(p => p.solo);
   for (const p of P.pistes) if (audible(p, solo)) {
     const v = creerVoie(g, p); v.vol.gain.value = p.vol;
-    if (p.type === 'nature') lireTampon(g, tampon(sr, nature(sr, p.inst, n)), 0, 1, v.entree, .3, true);
-    else for (const [x, k] of fenetre(p, 0, C * 2, C)) { const t = x * n / C / sr; sonner(g, p, k.m, t, k.v, v.entree).stop(t + k.d * spb()); }
+    if (p.type === 'nature') { const s = lireTampon(g, tampon(sr, nature(sr, p.inst, f.L * pas)), 0, 1, v.entree, .3, true); if (!seule) v.vol.gain.setTargetAtTime(0, f.T * pas / sr, .6); }
+    else for (const k of f.notes(p)) { const t = k.t * pas / sr; sonner(g, p, k.m, t, k.v, v.entree).stop(t + k.d * pas / sr); }
   }
-  const b = await o.startRendering(), ca = [0, 1].map(c => b.getChannelData(c).slice(n)); let cr = 0; for (const c of ca) for (const x of c) cr = Math.max(cr, Math.abs(x));
-  if (cr > .95) ca.forEach(c => c.forEach((x, i) => c[i] = x * .95 / cr)); return ecrireWav(sr, ca, true);
+  const b = await o.startRendering(), ca = [b.getChannelData(0), b.getChannelData(1)]; let cr = 0; for (const c of ca) for (const x of c) cr = Math.max(cr, Math.abs(x));
+  if (cr > .95) for (const c of ca) for (let i = 0; i < c.length; i++) c[i] *= .95 / cr;
+  const I = f.I * pas, L = f.L * pas, part = (a, z) => ca.map(c => c.slice(a, z)), boucle = part(I + L, I + 2 * L);
+  if (seule) return [new Blob([ecrireWav(sr, boucle, true)]), 'aulos.wav'];
+  if (quoi === 'entier') return [new Blob([ecrireWav(sr, ca, false)]), 'aulos-morceau.wav'];
+  const l = [['boucle.wav', ecrireWav(sr, boucle, true)]];
+  if (I) { const s = part(0, I), n = 1200; s.forEach((c, k) => { for (let i = 0; i < n; i++) { const q = i / n; c[I - n + i] = c[I - n + i] * (1 - q) + boucle[k][L - n + i] * q; } }); l.unshift(['intro.wav', ecrireWav(sr, s, false)]); } // la fin de l'intro rejoint exactement le début de la boucle
+  if (f.O) l.push(['outro.wav', ecrireWav(sr, part(I + 2 * L, N), false)]);
+  return [ecrireZip(l), 'aulos-jeu.zip'];
+}
+
+/* ----- Onglet Composer ----- */
+remplirGroupes($('#cg'), MODES, (k, m) => m[0]); NOTES.forEach((n, i) => $('#ct').append(new Option(n, i)));
+remplirGroupes($('#cr'), { 'Pieds': PIEDS['Pieds'], 'Vers entiers': PIEDS['Vers entiers'] }, k => k);
+for (const m of [2, 3, 4, 6, 8, 12, 16]) $('#cn').append(new Option(mesures(m), m)); $('#cn').value = 8;
+/** Une valeur qui change de sens selon le mètre : on arrondit à des vers complets et on l'annonce. */
+function expliquer() {
+  const k = $('#cr').value, m = k && !['auto', 'blocs'].includes(k) ? metreDuPied(k) : null, p = $('#cg').value;
+  $('#adesc').textContent = [AMBIANCES[$('#amb').value].d, p && MODE[p][3], m && PIED[k][1] + ` Mesure à ${m.mes} temps${m.per > 1 ? ` ; le vers dure ${m.per} mesures, les durées sont donc arrondies à des vers entiers` : ''}.`].filter(Boolean).join(' ');
+  $('#cl').disabled = !$('#ci').value && !$('#cp').value && !$('#co').value; $('#ct').disabled = !p;
+}
+function majBlocsCompo() { const s = $('#cr'), o = [...s.options].find(x => x.value === 'blocs'); if (R && !o) { s.add(new Option('Mes blocs de rythme', 'blocs'), 1); s.value = 'blocs'; } else if (!R && o) { if (s.value === 'blocs') s.value = 'auto'; o.remove(); } expliquer(); }
+for (const s of ['#amb', '#cg', '#ct', '#cr', '#ci', '#cn', '#cp', '#co', '#cl']) $(s).addEventListener('change', e => { if (s === '#cg' && e.target.value) $('#ct').value = MODE[e.target.value][2]; expliquer(); e.target.blur(); });
+$('#comp').onclick = () => {
+  const g = $('#cg').value, blocs = $('#cr').value === 'blocs';
+  const c = composer({ nom: $('#amb').value, gamme: g, ton: g && $('#ct').value !== '' ? +$('#ct').value : null, rythme: $('#cr').value, mesures: +$('#cn').value, parties: +$('#cl').value, intro: $('#ci').value, pont: $('#cp').value, outro: $('#co').value, melodie: $('#mel').checked, tempo: $('#ctempo').checked ? P.tempo : 0, R, mes: P.mes });
+  if (S.lecture) stop(); memoriser(); P.fixe = false; charger({ ...c, fixe: !!g, blocs: blocs ? P.blocs : [[], []] }); demarrer(0);
+  dire(`${$('#amb').value} : ${NOTES[P.ton]}, ${MODE[P.gamme][0].toLowerCase()}, ${P.forme.rythme.toLowerCase()}`);
+};
+$('#fin').onclick = terminer;
+const pc = $('#partition'), pcx = pc.getContext('2d'); let fond = null, cleFond = '';
+function dessinerPartition() {
+  const W = pc.clientWidth, r = devicePixelRatio || 1, petit = W < 640, l = P.pistes.filter(p => p.type !== 'nature'), HL = 46, H = l.length ? 30 + l.length * HL + 6 : 90, G = petit ? 8 : 150;
+  const { intro: I = 0, pont = 0, outro: O = 0 } = P.forme || {}, L = P.forme?.boucle || cycle(), T = I + L + O, X = b => G + b / T * (W - G - 8), cle = [W, r, H, S.vue, P.mes].join();
+  if (cle !== cleFond) {
+    cleFond = cle; pc.style.height = H + 'px'; pc.width = W * r; pc.height = H * r; fond = document.createElement('canvas'); fond.width = pc.width; fond.height = pc.height; const c = fond.getContext('2d'); c.scale(r, r); c.font = '600 14px "Segoe UI",system-ui,sans-serif'; c.textBaseline = 'middle';
+    if (!l.length) { c.fillStyle = '#b9aea2'; c.textAlign = 'center'; c.fillText('Votre morceau apparaîtra ici.', W / 2, H / 2); }
+    else {
+      for (const [n, a, d, k] of [['Intro', 0, I, '#7fa6d9'], [P.forme ? 'Boucle' : 'Pistes en boucle', I, L - pont, '#e3b34c'], ['Pont', I + L - pont, pont, '#a594ea'], ['Outro', I + L, O, '#d9713c']]) if (d) { c.fillStyle = k + '26'; c.fillRect(X(a) + 1, 4, X(a + d) - X(a) - 2, H - 8); c.fillStyle = k; c.fillRect(X(a) + 1, 4, X(a + d) - X(a) - 2, 3); c.save(); c.beginPath(); c.rect(X(a), 0, X(a + d) - X(a) - 2, 30); c.clip(); c.fillText(n, X(a) + 7, 19); c.restore(); }
+      c.fillStyle = '#ffffff12'; for (let b = 0; b <= T; b += P.mes) c.fillRect(X(b), 30, 1, H - 34);
+      const D = deployer(1), solo = P.pistes.some(p => p.solo);
+      l.forEach((p, i) => {
+        const y = 32 + i * HL, N = D.notes(p), ms = N.map(n => n.m), a = Math.min(...ms), z = Math.max(a + 1, ...ms); c.globalAlpha = audible(p, solo) ? 1 : .3;
+        if (!petit) { c.fillStyle = '#f2e9dc'; c.fillText(p.nom, 12, y + HL / 2, G - 20); }
+        c.fillStyle = COULEURS[familleDe(p)]; for (const n of N) c.fillRect(X(n.t), y + 5 + (1 - (n.m - a) / (z - a)) * (HL - 15), Math.max(2, X(n.t + n.d) - X(n.t) - 1), 5); c.globalAlpha = 1;
+      });
+    }
+  }
+  pcx.setTransform(1, 0, 0, 1, 0, 0); pcx.clearRect(0, 0, pc.width, pc.height); pcx.drawImage(fond, 0, 0);
+  if (S.lecture && l.length) { const b = battement(ctx.currentTime - latence()); if (b >= 0) { const x = b < S.I ? b : S.fin !== null && b >= S.fin ? Math.min(T, I + L + b - S.fin) : I + (b - S.I) % L; pcx.fillStyle = '#fff3d6'; pcx.fillRect(X(x) * r, 4 * r, 2.5 * r, (H - 8) * r); } }
+}
+function noterForme() {
+  const f = P.forme; if (!f) { $('#cnote').textContent = 'Composer remplace les pistes actuelles ; « Annuler » les rétablit.'; return; }
+  const s = b => `${Math.round(b * spb())} s`; $('#cnote').textContent = `${f.nom}, ${f.rythme.toLowerCase()}, mesure à ${P.mes} temps. ${f.intro ? `Intro de ${s(f.intro)}, puis b` : 'B'}oucle de ${s(f.boucle)} sans coupure${f.pont ? ', pont compris' : ''}. « Terminer le morceau » ${f.outro ? `joue l’outro (${s(f.outro)}) à la fin de la boucle` : 'arrête à la fin de la boucle'}.`;
 }
 
 /* ----- Commandes ----- */
@@ -928,7 +1263,9 @@ function montrerFamille(id) {
   }
 }
 for (const n in AMBIANCES) $('#amb').append(new Option(n));
-for (const s of ['#accord', '#duree', '#caler', '#amb']) $(s).addEventListener('change', e => e.target.blur());
+$('#duree').addEventListener('change', () => { dureeChoisie = true; });
+$('#mes').onchange = e => { P.mes = +e.target.value; e.target.blur(); majRythme(); };
+for (const s of ['#accord', '#duree', '#caler']) $(s).addEventListener('change', e => e.target.blur());
 $('#rec').onclick = enregistrer; $('#lire').onclick = () => S.lecture ? stop() : demarrer(0);
 $('#tempo').onchange = e => { changerTempo(+e.target.value); e.target.blur(); }; $('#tempoR').oninput = e => changerTempo(+e.target.value);
 let taps = []; $('#tap').onclick = () => { const t = performance.now(); if (t - taps.at(-1) > 2000) taps = []; taps.push(t); taps = taps.slice(-6); if (taps.length > 1) changerTempo(6e4 * (taps.length - 1) / (t - taps[0])); };
@@ -936,11 +1273,10 @@ $('#metro').onclick = e => { S.metro = !S.metro; e.target.setAttribute('aria-pre
 $('#eff').onclick = effacerPrise;
 $('#om').onclick = () => octave(-12); $('#op').onclick = () => octave(12);
 $('#rev').oninput = e => { P.reverb = +e.target.value; if (G) G.reverb.gain.setTargetAtTime(P.reverb, ctx.currentTime, .02); garder(); };
-$('#comp').onclick = () => { remplacer(() => { const r = P.pistes.filter(p => p.rythme); const c = composer($('#amb').value, $('#mel').checked, P.fixe && P.gamme ? P : null); if (r.length) c.pistes = [...c.pistes.filter(p => p.type !== 'percu'), ...r]; charger(c); }); dire(`Accompagnement en ${NOTES[P.ton]}, ${MODE[P.gamme][0].toLowerCase()}`); };
 $('#vide').onclick = () => { if (S.lecture) stop(); remplacer(() => charger({ pistes: [] })); dire('Pistes retirées'); };
 $('#undo').onclick = () => { if (S.rec || !histo.length) return; const l = S.lecture; if (l) stop(); charger(JSON.parse(histo.pop())); if (l && P.pistes.length) demarrer(0); };
 $('#sm').onclick = sauverMidi; $('#om2').onclick = () => $('#fic').click();
-$('#sw').onclick = async e => { e.target.disabled = true; dire('Calcul du WAV…'); try { telecharger(await rendreWav(), 'aulos.wav', 'audio/wav'); dire('Boucle WAV téléchargée'); } catch (x) { dire('Le calcul du WAV a échoué : ' + x.message); } boutons(); };
+$('#sw').onclick = async e => { e.target.disabled = true; dire('Calcul du WAV… cela peut prendre une demi-minute'); try { const [b, n] = await rendreWav($('#lw').hidden ? 'boucle' : $('#qw').value); telecharger(b, n, b.type); dire(n + ' téléchargé'); } catch (x) { dire('Le calcul du WAV a échoué : ' + x.message); } boutons(); };
 async function ouvrir(f) { if (!f) return; try { const m = lireMidi(await f.arrayBuffer()); if (S.rec) stop(); remplacer(() => charger(m)); dire('Ouvert : ' + f.name); } catch (x) { dire(x instanceof RangeError ? 'Ce fichier MIDI est incomplet' : x.message); } }
 $('#fic').onchange = e => { ouvrir(e.target.files[0]); e.target.value = ''; };
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); ouvrir(e.dataTransfer.files[0]); });
@@ -951,7 +1287,11 @@ $('#wm').onclick = async () => {
     a.onstatechange = brancher; brancher();
   } catch { dire('Accès au clavier MIDI refusé par le navigateur'); }
 };
-for (const i of [1, 2]) $('#og' + i).onclick = () => { toutLacher(); for (const j of [1, 2]) { $('#og' + j).setAttribute('aria-pressed', i === j); $('#p' + j).hidden = i !== j; } $('#p1').style.display = i === 1 ? 'grid' : ''; if (i === 2) { if (S.lecture) stop(); if (S.metro) $('#metro').click(); if (!B) nouveau('Réussite', false); else tracer(); } };
+for (const i of [1, 2, 3]) $('#og' + i).onclick = () => {
+  toutLacher(); for (const j of [1, 2, 3]) { $('#og' + j).setAttribute('aria-pressed', i === j); $('#p' + j).hidden = i !== j; }
+  $('#haut').hidden = $('#mix').hidden = i === 2; if (i === 1) dessinerBlocs();
+  if (i === 2) { if (S.lecture) stop(); if (S.metro) $('#metro').click(); if (!B) nouveau('Réussite', false); else tracer(); }
+};
 
 /* ----- Bruitages ----- */
 let B, Bs, Bsrc;

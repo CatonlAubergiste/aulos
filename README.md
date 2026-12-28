@@ -7,8 +7,6 @@ Tout tient dans `index.html`. Les sons sont calculés par la page : aucun échan
 
 Créé avec Claude Code Opus 5.6 le 28/12/2026
 
-Site à lancer : https://catonlaubergiste.github.io/aulos/ 
-
 ## Jouer
 
 | | |
@@ -34,13 +32,24 @@ Le menu « Une touche joue » donne alors des accords de 3 ou 4 notes avec une s
 Le métronome fonctionne aussi seul, sans enregistrer. L'instrument d'une piste peut être changé après coup.
 
 « Caler sur » remet les notes en rythme.
+La durée se choisit en mesures (jusqu'à 18) ou en tours complets du rythme antique, pour que la prise retombe avec lui.
 
 ## Écrire de la musique ancienne
 
 - **Gamme** : modes grecs, modes médiévaux, gammes d'Orient et gammes de cinq notes. Les touches hors gamme sont grisées, la tonique est cerclée. On peut aussi bloquer les touches grisées.
 - Les modes grecs et médiévaux portent les mêmes noms pour des gammes différentes : le dorien grec va de mi à mi, le dorien médiéval de ré à ré.
-- **Rythme antique** : dactyle, spondée, iambe, hexamètre… joués par les percussions choisies pour les longues et les brèves. Une longue vaut deux brèves.
-- **Composer** invente un accompagnement dans la gamme choisie et garde le rythme antique installé.
+- **Rythmes antiques** : des blocs (dactyle, spondée, iambe, hexamètre, coup, silence, roulement…) à ranger sur deux lignes qui jouent ensemble. On les ajoute avec les boutons, on les déplace en les glissant, on les modifie en cliquant dessus.
+- La ligne la plus courte se répète sous la plus longue : un « coup » et un « silence » sur la ligne 2 soulignent un dactyle sur deux de la ligne 1.
+- Une longue vaut deux brèves. Coup, silence, relance et roulement durent autant qu'un dactyle.
+
+## Composer un morceau
+
+L'onglet **Composer** invente un morceau à partir d'une ambiance, d'un mode et d'un rythme antique.
+
+- La mesure suit le pied choisi : trois temps pour l'iambe, cinq pour le crétique, trois mesures par vers pour l'hexamètre.
+- Le morceau peut avoir une intro, un pont et une outro. L'intro se joue une fois, puis la boucle tourne sans coupure ; « Terminer le morceau » enchaîne l'outro.
+- En WAV : la boucle seule, le morceau entier, ou trois fichiers séparés (intro, boucle, outro) pour un jeu.
+- « Mes blocs de rythme » reprend les blocs posés dans l'onglet Clavier.
 
 Les pistes muettes ne sont pas exportées.
 
