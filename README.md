@@ -5,7 +5,11 @@ On joue, on enregistre en pistes superposées et on repart avec un fichier MIDI 
 
 Tout tient dans `index.html`. Les sons sont calculés par la page : aucun échantillon, aucune bibliothèque, aucune connexion nécessaire.
 
-Réalisé avec Claude Opus 5.6 le 28/12/2026
+## Mettre en ligne avec GitHub Pages
+
+1. Créer un dépôt sur GitHub et y déposer `index.html` et `README.md`.
+2. Dans le dépôt : **Settings > Pages**, choisir la branche `main` et le dossier `/ (root)`, puis **Save**.
+3. Après une minute ou deux, la page est à l'adresse `https://votre-nom.github.io/nom-du-depot/`.
 
 ## Jouer
 
@@ -31,7 +35,15 @@ Le menu « Une touche joue » donne alors des accords de 3 ou 4 notes avec une s
 « Effacer la dernière prise » retire le dernier enregistrement ; « Annuler » le rétablit.
 Le métronome fonctionne aussi seul, sans enregistrer. L'instrument d'une piste peut être changé après coup.
 
-« Caler sur » remet les notes en rythme. « Composer » invente un accompagnement ; des points marquent les touches de sa gamme.
+« Caler sur » remet les notes en rythme.
+
+## Écrire de la musique ancienne
+
+- **Gamme** : modes grecs, modes médiévaux, gammes d'Orient et gammes de cinq notes. Les touches hors gamme sont grisées, la tonique est cerclée. On peut aussi bloquer les touches grisées.
+- Les modes grecs et médiévaux portent les mêmes noms pour des gammes différentes : le dorien grec va de mi à mi, le dorien médiéval de ré à ré.
+- **Rythme antique** : dactyle, spondée, iambe, hexamètre… joués par les percussions choisies pour les longues et les brèves. Une longue vaut deux brèves.
+- **Composer** invente un accompagnement dans la gamme choisie et garde le rythme antique installé.
+
 Les pistes muettes ne sont pas exportées.
 
 Le MIDI contient les notes, pas les sons : un autre logiciel les jouera avec ses propres instruments.

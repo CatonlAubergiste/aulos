@@ -29,9 +29,15 @@ label select,label input{color:var(--txt)}
 .rouge{background:#d8434f;color:#fff;min-width:122px}.rouge:hover{background:#e65b66}
 #etat{margin-left:auto;color:var(--doux);min-height:21px}
 #temps{display:inline-flex;gap:6px}#temps i{width:12px;height:12px;border-radius:50%;background:var(--bt)}#temps i.on{background:#6cc4a1}#temps i.on:first-child{background:var(--or)}
-#choix{display:grid;gap:8px;background:var(--pan);border-radius:10px;padding:10px 12px}
+.pan{display:grid;gap:8px;background:var(--pan);border-radius:10px;padding:10px 12px}
+#schema{display:inline-flex;flex-wrap:wrap;gap:4px;font-size:20px;line-height:1}#schema span{display:inline-flex;gap:4px;margin-right:8px}
+#schema i{display:grid;place-items:center;width:24px;height:32px;border-radius:5px;background:var(--trou)}#schema i.l{width:40px}#schema i::after{content:"";width:14px;height:8px;border:2.5px solid;border-top:0;border-radius:0 0 9px 9px}#schema i.l::after{width:24px;height:0;border-width:0 0 2.5px;border-radius:0}#schema i.on{background:#ee8394;color:#1b1820}
+.t.hors{background:#7d7682;color:#3a3540}.t.n.hors{background:#4a4450;color:#8d8693}.t.hors kbd{opacity:.5}
+.t.to::before{outline:3px solid #a8641f;outline-offset:2px}.t.n.to::before{outline-color:var(--or)}
 #insts{display:grid;gap:7px}#insts div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#insts small{color:var(--doux);flex:0 0 150px;font-size:14px}
 #insts button{min-height:36px;padding:0 11px;box-shadow:inset 0 -3px 0 var(--c)}#insts button[aria-pressed=true]{background:var(--c);color:#1b1820}
+.t.on,.t.n.on{background:linear-gradient(color-mix(in srgb,var(--c) 45%,#1b1820),var(--c));color:#1b1820}
+.t.on.live{box-shadow:inset 0 0 0 1px #1b1820,inset 0 -5px 0 #fff}
 .piste select{min-height:36px;font-weight:600;max-width:100%}
 #scene{background:var(--trou);border-radius:10px;overflow:hidden}
 #pluie{display:block;width:100%;height:190px}
@@ -41,8 +47,6 @@ label select,label input{color:var(--txt)}
 .t kbd{font:600 13px "Segoe UI",sans-serif;opacity:.75;margin-bottom:4px}
 .t.g::before{content:"";width:8px;height:8px;border-radius:50%;background:#a8641f;margin-bottom:6px}
 .t.n.g::before{background:var(--or)}
-.t.on{background:linear-gradient(color-mix(in srgb,var(--c) 45%,#1b1820),var(--c));color:#1b1820}
-.t.on.live{box-shadow:inset 0 0 0 1px #1b1820,inset 0 -5px 0 #fff}
 #pads{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
 #pads button{min-height:58px;padding:4px;background:color-mix(in srgb,#d65a6f 38%,var(--fond));line-height:1.2;touch-action:none;user-select:none;-webkit-user-select:none}
 #pads button.on{background:#ee8394;color:#1b1820}
@@ -57,7 +61,7 @@ h2{font-size:17px;margin:6px 0 0;font-weight:600}
 #onde{width:100%;height:170px;background:var(--trou);border-radius:10px;display:block}
 #regl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:4px 26px}
 #regl label{display:grid;grid-template-columns:130px 1fr}
-@media(max-width:720px){#haut{order:-2}#scene,#pads{order:-1}#insts small{flex-basis:100%}label{flex-wrap:nowrap;min-width:0}label select{min-width:0;flex:0 1 auto}.t{line-height:1.1;text-align:center}body{padding:10px}#pads{grid-template-columns:repeat(4,1fr)}#pluie{height:120px}#clavier{height:185px;margin:0}.t{font-size:10px}.t kbd{display:none}#etat{margin-left:0;width:100%}.piste{flex-wrap:wrap}.rang{gap:10px}}
+@media(max-width:720px){#haut{order:-3}#modes{order:-2}#scene,#pads{order:-1}#insts small{flex-basis:100%}label{flex-wrap:nowrap;min-width:0}label select{min-width:0;flex:0 1 auto}.t{line-height:1.1;text-align:center}body{padding:10px}#pads{grid-template-columns:repeat(4,1fr)}#pluie{height:120px}#clavier{height:185px;margin:0}.t{font-size:10px}.t kbd{display:none}#etat{margin-left:0;width:100%}.piste{flex-wrap:wrap}.rang{gap:10px}}
 @media(pointer:coarse){.t kbd,#pads small{display:none}}
 </style>
 </head>
@@ -86,16 +90,36 @@ h2{font-size:17px;margin:6px 0 0;font-weight:600}
   </div>
   <div class="rang">
     <span class="rang" style="gap:6px"><button id="om" aria-label="Octave plus grave">Octave −</button><button id="op" aria-label="Octave plus aiguë">Octave +</button></span>
-    <label>Une touche joue <select id="accord"><option value="0">1 note</option><option value="0,4,7">Accord majeur (3 notes)</option><option value="0,3,7">Accord mineur (3 notes)</option><option value="0,4,7,10">Septième (4 notes)</option><option value="0,3,7,10">Mineur 7 (4 notes)</option></select></label>
+    <label>Une touche joue <select id="accord"><option value="0">1 note</option><option value="0,7">Note et quinte (2 notes)</option><option value="gamme">Accord dans la gamme (3 notes)</option><option value="0,4,7">Accord majeur (3 notes)</option><option value="0,3,7">Accord mineur (3 notes)</option><option value="0,4,7,10">Septième (4 notes)</option><option value="0,3,7,10">Mineur 7 (4 notes)</option></select></label>
     <label>Réverbération <input id="rev" type="range" min="0" max="1" step=".05"></label>
   </div>
-  <section id="choix">
+  <section id="modes" class="pan">
+    <div class="rang">
+      <label>Gamme <select id="gam"></select></label>
+      <label>Tonique <select id="ton"></select></label>
+      <button id="eg">Écouter la gamme</button>
+      <label><input id="bloc" type="checkbox"> bloquer les touches grisées</label>
+    </div>
+    <p class="note" id="gdesc"></p>
+  </section>
+  <div id="scene"><canvas id="pluie" aria-hidden="true"></canvas><div id="clavier" role="group" aria-label="Clavier de deux octaves, jouable à la souris, au doigt ou avec les touches de l’ordinateur"></div></div>
+  <div id="pads"></div>
+  <section id="rythmes" class="pan">
+    <div class="rang">
+      <label>Rythme antique <select id="pied"></select></label>
+      <span id="schema"></span>
+      <label>Longue <select id="pl"></select></label>
+      <label>Brève <select id="pb"></select></label>
+      <label>Une brève vaut <select id="pu"><option value=".5">une croche</option><option value=".25">une double croche</option><option value="1">une noire</option></select></label>
+      <button id="poser" class="or">Installer le rythme</button>
+    </div>
+    <p class="note" id="pdesc"></p>
+  </section>
+  <section id="choix" class="pan">
     <div class="rang" style="gap:8px" id="fam"></div>
     <div id="insts"></div>
     <p class="note" id="desc"></p>
   </section>
-  <div id="scene"><canvas id="pluie" aria-hidden="true"></canvas><div id="clavier" role="group" aria-label="Clavier de deux octaves, jouable à la souris, au doigt ou avec les touches de l’ordinateur"></div></div>
-  <div id="pads"></div>
   <h2>Pistes</h2>
   <div class="rang">
     <label>Accompagnement <select id="amb"></select></label>
@@ -356,7 +380,81 @@ function clic(G, t, fort) {
 }
 
 /* ===== Compositeur ===== */
-const GAMMES = { 'dorien': [0, 2, 3, 5, 7, 9, 10], 'éolien': [0, 2, 3, 5, 7, 8, 10], 'phrygien': [0, 1, 3, 5, 7, 8, 10], 'phrygien majeur': [0, 1, 4, 5, 7, 8, 10], 'mixolydien': [0, 2, 4, 5, 7, 9, 10], 'lydien': [0, 2, 4, 6, 7, 9, 11], 'pentatonique mineur': [0, 3, 5, 7, 10], 'pentatonique majeur': [0, 2, 4, 7, 9] };
+// Chaque mode : [nom, degrés en demi-tons, tonique d'usage, description]
+// Attention : les modes grecs et les modes médiévaux portent les mêmes noms pour des gammes différentes.
+const MODES = {
+  'Modes de la Grèce antique': {
+    'g-dorien': ['Dorien grec', [0, 1, 3, 5, 7, 8, 10], 4, 'Le mode grec par excellence, jugé viril et grave par Platon. De mi à mi sur les touches blanches.'],
+    'g-phrygien': ['Phrygien grec', [0, 2, 3, 5, 7, 9, 10], 2, 'Associé à l’aulos et au culte de Dionysos. De ré à ré sur les touches blanches.'],
+    'g-lydien': ['Lydien grec', [0, 2, 4, 5, 7, 9, 11], 0, 'Venu de Lydie, en Asie Mineure. De do à do : c’est notre gamme majeure.'],
+    'g-mixolydien': ['Mixolydien grec', [0, 1, 3, 5, 6, 8, 10], 11, 'Plaintif, employé dans les chœurs de tragédie. De si à si sur les touches blanches.'],
+    'g-hypodorien': ['Hypodorien (éolien)', [0, 2, 3, 5, 7, 8, 10], 9, 'De la à la sur les touches blanches : c’est notre mineur naturel.'],
+    'g-hypophrygien': ['Hypophrygien (ionien)', [0, 2, 4, 5, 7, 9, 10], 7, 'De sol à sol sur les touches blanches.'],
+    'g-hypolydien': ['Hypolydien', [0, 2, 4, 6, 7, 9, 11], 5, 'De fa à fa sur les touches blanches.'],
+    'g-chromatique': ['Dorien chromatique', [0, 1, 2, 5, 7, 8, 9], 4, 'Genre chromatique : deux demi-tons serrés, puis un saut. Couleur raffinée et étrange.'],
+    'g-enharmonique': ['Dorien enharmonique simplifié', [0, 1, 5, 7, 8], 4, 'Le vrai genre enharmonique utilise des quarts de ton, absents d’un clavier : il en reste ici le squelette.'],
+  },
+  'Modes d’église (Moyen Âge)': {
+    'dorien': ['Dorien médiéval', [0, 2, 3, 5, 7, 9, 10], 2, 'Le premier mode du chant grégorien. De ré à ré sur les touches blanches.'],
+    'phrygien': ['Phrygien médiéval', [0, 1, 3, 5, 7, 8, 10], 4, 'Sombre, avec un demi-ton dès le départ. De mi à mi sur les touches blanches.'],
+    'lydien': ['Lydien médiéval', [0, 2, 4, 6, 7, 9, 11], 5, 'Lumineux et flottant. De fa à fa sur les touches blanches.'],
+    'mixolydien': ['Mixolydien médiéval', [0, 2, 4, 5, 7, 9, 10], 7, 'Joyeux, fréquent dans les danses. De sol à sol sur les touches blanches.'],
+    'éolien': ['Éolien', [0, 2, 3, 5, 7, 8, 10], 9, 'Le mineur naturel, ajouté à la liste des modes à la Renaissance.'],
+  },
+  'Orient': {
+    'phrygien majeur': ['Hijaz', [0, 1, 4, 5, 7, 8, 10], 2, 'Mode arabe et turc, reconnaissable à son grand intervalle. Très beau à l’oud.'],
+    'nahawand': ['Nahawand', [0, 2, 3, 5, 7, 8, 11], 0, 'Mode arabe proche de notre mineur harmonique.'],
+    'hijaz-kar': ['Hijaz Kar', [0, 1, 4, 5, 7, 8, 11], 0, 'Deux grands intervalles : la couleur orientale la plus marquée.'],
+  },
+  'Cinq notes': {
+    'pentatonique mineur': ['Pentatonique mineur', [0, 3, 5, 7, 10], 9, 'Cinq notes sans demi-ton : presque tout sonne juste.'],
+    'pentatonique majeur': ['Pentatonique majeur', [0, 2, 4, 7, 9], 0, 'Cinq notes sans demi-ton, couleur champêtre.'],
+  },
+};
+const MODE = Object.assign({}, ...Object.values(MODES));
+const GAMMES = Object.fromEntries(Object.entries(MODE).map(([k, m]) => [k, m[1]]));
+/** Noms des notes : une lettre différente par degré quand c'est possible (sol bémol plutôt que fa dièse). */
+function nomsGamme(ton, id) {
+  const g = GAMMES[id], L = ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'], B = [0, 2, 4, 5, 7, 9, 11], simple = g.map(x => NOTES[(ton + x) % 12]);
+  if (g.length !== 7 || id === 'g-chromatique') return simple;
+  const d = L.indexOf(NOTES[ton].replace(/[♯♭]/, ''));
+  const r = g.map((x, i) => { const l = (d + i) % 7, a = ((ton + x - B[l]) % 12 + 18) % 12 - 6; return Math.abs(a) > 1 ? null : L[l] + ['♭', '', '♯'][a + 1]; });
+  return r.includes(null) ? simple : r;
+}
+
+/* ===== Rythmes antiques : L = longue (2 brèves), b = brève, . = silence d'une brève ===== */
+const PIEDS = {
+  'Pieds': {
+    'Dactyle': ['Lbb', 'Une longue, deux brèves : le rythme de l’épopée, chez Homère et Virgile.'],
+    'Spondée': ['LL', 'Deux longues : lent et solennel, il accompagnait les libations.'],
+    'Anapeste': ['bbL', 'Deux brèves, une longue : rythme de marche, pour l’entrée du chœur.'],
+    'Trochée': ['Lb', 'Une longue, une brève : vif, le pied « qui court ».'],
+    'Iambe': ['bL', 'Une brève, une longue : le plus proche de la parole, au théâtre.'],
+    'Crétique': ['LbL', 'Longue, brève, longue : cinq temps, associé aux danses de Crète.'],
+    'Bacchée': ['bLL', 'Brève, longue, longue : cinq temps, rattaché au culte de Bacchus.'],
+    'Choriambe': ['LbbL', 'Longue, deux brèves, longue : poésie lyrique, chez Sappho et Horace.'],
+    'Ionique mineur': ['bbLL', 'Deux brèves, deux longues : rythme balancé des cultes orientaux.'],
+  },
+  'Vers entiers': {
+    'Hexamètre dactylique': ['Lbb Lbb Lbb Lbb Lbb LL', 'Cinq dactyles et un spondée : le vers de l’Iliade et de l’Énéide. C’est le modèle de base : les poètes remplacent souvent un dactyle par un spondée.'],
+    'Pentamètre dactylique': ['Lbb Lbb L.. Lbb Lbb L..', 'Deux moitiés égales séparées par une pause : le second vers du distique élégiaque.'],
+    'Distique élégiaque': ['Lbb Lbb Lbb Lbb Lbb LL Lbb Lbb L.. Lbb Lbb L..', 'Un hexamètre puis un pentamètre : la forme d’Ovide et de Martial.'],
+    'Trimètre iambique': ['bLbL bLbL bLbL ......', 'Trois fois deux iambes, puis une pause : le vers des dialogues de tragédie.'],
+  },
+};
+const PIED = Object.assign({}, ...Object.values(PIEDS));
+const pgcd = (a, b) => b ? pgcd(b, a % b) : a, ppcm = (a, b) => a / pgcd(a, b) * b;
+/** Piste de percussion pour un pied. u : durée d'une brève, en battements. */
+function pisteRythme(nom, longue, breve, u) {
+  const groupes = PIED[nom][0].split(' '), notes = [], syl = []; let t = 0;
+  for (const g of groupes) {
+    const acc = g.indexOf('L'); // le temps fort tombe sur la première longue du pied
+    [...g].forEach((c, i) => { const l = c === 'L' ? 2 : 1; if (c !== '.') { syl.push([t * u, l * u]); notes.push({ t: t * u, d: .2, m: c === 'L' ? longue : breve, v: i === acc ? 1 : c === 'L' ? .78 : .6 }); } t += l; });
+  }
+  const q = Math.round(t * u * 4), len = ppcm(q, 16) / 4, un = q / 4; // des mesures entières
+  const tout = []; for (let k = 0; k * un < len; k++) for (const n of notes) tout.push({ ...n, t: n.t + k * un });
+  return { inst: 'Percussions', nom, type: 'percu', rythme: { syl, un }, len, vol: 1, muet: false, solo: false, notes: tout };
+}
 const NOTES = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'];
 // [instrument, rôle, énergie, mesures, volume, octave] — la mélodie est la dernière
 const AMBIANCES = {
@@ -395,11 +493,11 @@ const ROLES = {
   gong(m, e) { const r = [[0, 7, 1, .8]]; for (let b = 0; b < m; b++) { r.push([b * 16, 0, 1, .75]); if (e || b % 2) r.push([b * 16 + un([3, 6, 10]), 0, 1, .5]); if (b % 2) r.push([b * 16 + 8, e ? 3 : 6, 1, .5], [b * 16 + 12, e ? 3 : 6, 1, .35]); } return r; },
   nature: () => [],
 };
-function composer(nom, avecMelodie) {
-  const [te, rev, ga, co] = AMBIANCES[nom], gamme = un(ga), ton = entier(0, 11), g = GAMMES[gamme], dec = ton > 6 ? ton - 12 : ton;
+function composer(nom, avecMelodie, impose) {
+  const [te, rev, ga, co] = AMBIANCES[nom], gamme = impose ? impose.gamme : un(ga), ton = impose ? impose.ton : entier(0, 11), g = GAMMES[gamme], dec = ton > 6 ? ton - 12 : ton;
   const pistes = co.filter((c, i) => avecMelodie || i < co.length - 1).map(([inst, role, e, m, vol]) => {
     const type = role === 'percu' || role === 'gong' ? 'percu' : role === 'nature' ? 'nature' : 'melodie';
-    const notes = ROLES[role](m, e, g.length, g.indexOf(7)).map(([s, d, l, v]) => ({ t: s / 4, d: l / 4 * .96, v, m: type === 'percu' ? d : INSTRUMENTS[inst].base + dec + 12 * Math.floor(d / g.length) + g[d % g.length] }));
+    const notes = ROLES[role](m, e, g.length, g.includes(7) ? g.indexOf(7) : g.indexOf(6)).map(([s, d, l, v]) => ({ t: s / 4, d: l / 4 * .96, v, m: type === 'percu' ? d : INSTRUMENTS[inst].base + dec + 12 * Math.floor(d / g.length) + g[d % g.length] }));
     return { inst, nom: inst, type, len: m * 4, vol, muet: false, solo: false, notes };
   });
   return { tempo: entier(...te), reverb: rev, gamme, ton, pistes };
@@ -536,7 +634,8 @@ const audible = (p, solo = P.pistes.some(x => x.solo)) => !p.muet && (!solo || p
 const latence = () => ctx ? (ctx.outputLatency || ctx.baseLatency || 0) : 0;
 const spb = () => 60 / P.tempo;
 const battement = (t = ctx.currentTime) => (t - S.t0) / spb();
-const cycle = () => Math.max(4, ...P.pistes.map(p => p.len));
+/** Durée au bout de laquelle toutes les pistes retombent ensemble (24 mesures au plus). */
+const cycle = () => { const l = P.pistes.filter(p => p.type !== 'nature').map(p => p.len), c = l.reduce(ppcm, 4); return c <= 96 ? c : Math.max(...l); };
 /** Notes de la piste qui commencent dans la fenêtre [a, b[. */
 function* fenetre(p, a, b, C) {
   for (let c = Math.max(0, Math.floor(a / C)); c * C < b; c++) for (let k = 0; k * p.len < C; k++) {
@@ -602,11 +701,18 @@ function changerTempo(x) {
 }
 
 /* ----- Jouer ----- */
-const accord = () => $('#accord').value.split(',').map(Number);
+const dansGamme = m => !P.gamme || GAMMES[P.gamme].includes(((m - P.ton) % 12 + 12) % 12);
+function accord(m) {
+  const v = $('#accord').value; if (v !== 'gamme') return v.split(',').map(Number);
+  const r = [0]; if (!dansGamme(m) || !P.gamme) return P.gamme ? r : [0, 4, 7];
+  for (let k = 1, n = 0; n < 4; k++) if (dansGamme(m + k) && ++n % 2 === 0) r.push(k); // une note sur deux de la gamme
+  return r;
+}
 function noteOn(src, m, vel, percu) {
   audio(); noteOff(src);
+  if (!percu && $('#bloc').checked && !dansGamme(m)) return;
   const piste = percu ? { type: 'percu' } : { type: 'melodie', inst: S.inst }, coul = COULEURS[percu ? 'percu' : INSTRUMENTS[S.inst].f];
-  const t = ctx.currentTime, liste = (percu ? [0] : accord()).map(d => {
+  const t = ctx.currentTime, liste = (percu ? [0] : accord(m)).map(d => {
     const k = m + d, h = { m: k, percu, v: sonner(G, piste, k, t, vel, (percu ? voiePercu : voieLive).entree), coul, t0: performance.now() };
     if (S.rec) { const b = battement(t - latence()); if (b > -.4) { h.n = { t: Math.max(0, b), m: k, v: vel, d: null }; (percu ? S.rec.percu : S.rec.notes).push(h.n); } }
     if (!percu) { h.p = { m: k, a: performance.now(), z: null, coul }; pluieLive.push(h.p); }
@@ -660,7 +766,7 @@ function dessinerClavier() {
   touches = Array.from({ length: 25 }, (_, i) => {
     const m = S.bas + i, [x, l] = geo(i), d = document.createElement('div');
     d.className = 't' + (estNoire(m) ? ' n' : ''); d.style.left = x + '%'; d.style.width = l + '%';
-    if (P.gamme && GAMMES[P.gamme].includes((m - P.ton + 120) % 12)) d.classList.add('g');
+    if (P.gamme) { d.classList.add(dansGamme(m) ? 'g' : 'hors'); if ((m - P.ton + 120) % 12 === 0) d.classList.add('to'); }
     const b = document.createElement('kbd'); b.textContent = lettres(CODES[i]); d.append(b);
     if (!estNoire(m)) d.append(NOTES[m % 12] + (m % 12 === 0 ? ' ' + (m / 12 - 2) : ''));
     k.append(d); return d;
@@ -722,6 +828,9 @@ function animer() {
   [...$('#temps').children].forEach((e, i) => e.classList.toggle('on', bt >= -4 && ((Math.floor(bt) % 4) + 4) % 4 === i));
   const px = vit / spb() / 1000; // les notes jouées en direct montent
   for (let i = pluieLive.length; i--;) { const n = pluieLive[i], bas = n.z ? H - (now - n.z) * px : H, haut = H - (now - n.a) * px; if (bas < 0) { pluieLive.splice(i, 1); continue; } barre(n.m, haut, bas - haut, n.coul, .5); }
+  for (const d of demo) if (now >= d.a && now < d.z) act.set(d.m, [COULEURS[INSTRUMENTS[S.inst].f], true]);
+  const pr = P.pistes.find(p => p.rythme), pos = pr && S.lecture && audible(pr) ? battement(ctx.currentTime - latence()) : -1, x = pos >= 0 ? pos % pr.len % pr.rythme.un : -1;
+  $('#schema').querySelectorAll('i').forEach((e, i) => { const y = pr?.nom === $('#pied').value ? pr.rythme.syl[i] : null; e.classList.toggle('on', !!y && x >= y[0] && x < y[0] + y[1] * .8); });
   for (const l of tenues.values()) for (const h of l) if (!h.percu) act.set(h.m, [h.coul, true]);
   touches.forEach((d, i) => { const a = act.get(S.bas + i); d.classList.toggle('on', !!a); d.classList.toggle('live', !!a?.[1]); if (a) d.style.setProperty('--c', a[0]); });
   [...$('#pads').children].forEach((b, i) => b.classList.toggle('on', now - eclat[i] < 110));
@@ -732,8 +841,8 @@ const copie = () => JSON.stringify(P);
 function memoriser() { histo.push(copie()); if (histo.length > 40) histo.shift(); }
 function garder() { try { localStorage.setItem('aulos', copie()); } catch { } }
 function charger(o) {
-  Object.assign(P, { gamme: null, ton: 0 }, o); P.pistes.forEach(p => { p.id = ++S.ids; const n = ANCIENS_NOMS[p.inst]; if (n) { if (p.nom === p.inst) p.nom = n; p.inst = n; } }); if (G) G.reverb.gain.value = P.reverb;
-  $('#rev').value = P.reverb; changerTempo(P.tempo); dessinerClavier(); afficherPistes(); boutons();
+  Object.assign(P, P.fixe ? {} : { gamme: null, ton: 0 }, o); if (P.gamme && !GAMMES[P.gamme]) P.gamme = null; P.pistes.forEach(p => { p.id = ++S.ids; const n = ANCIENS_NOMS[p.inst]; if (n) { if (p.nom === p.inst) p.nom = n; p.inst = n; } }); if (G) G.reverb.gain.value = P.reverb;
+  $('#rev').value = P.reverb; changerTempo(P.tempo); montrerGamme(); afficherPistes(); boutons();
 }
 /** Remplace le morceau en gardant la lecture si elle était en cours. */
 function remplacer(f) { const l = S.lecture; if (l) stop(); memoriser(); f(); if (l && P.pistes.length) demarrer(0); boutons(); }
@@ -747,9 +856,44 @@ function afficherPistes() {
     const v = document.createElement('input'); Object.assign(v, { type: 'range', min: 0, max: 1.5, step: .01, value: p.vol }); v.setAttribute('aria-label', 'Volume de ' + p.nom); v.oninput = () => { p.vol = +v.value; majVoies(); garder(); }; d.append(v);
     const r = document.createElement('button'); r.textContent = 'Retirer'; r.disabled = !!S.rec; r.onclick = () => { memoriser(); P.pistes = P.pistes.filter(x => x !== p); if (!P.pistes.length && S.lecture && !S.rec) stop(); majVoies(); afficherPistes(); boutons(); }; d.append(r); z.append(d);
   }
-  if (P.gamme) dire(`Gamme : ${NOTES[P.ton]} ${P.gamme}. Les touches marquées d’un point vont avec l’accompagnement.`);
   garder();
 }
+
+/* ----- Gammes et modes ----- */
+let demo = [], demoVoix = [];
+function remplirGroupes(sel, groupes, texte) { for (const t in groupes) { const g = document.createElement('optgroup'); g.label = t; for (const k in groupes[t]) g.append(new Option(texte(k, groupes[t][k]), k)); sel.append(g); } }
+$('#gam').append(new Option('Libre (toutes les touches)', '')); remplirGroupes($('#gam'), MODES, (k, m) => m[0]);
+NOTES.forEach((n, i) => $('#ton').append(new Option(n, i)));
+function montrerGamme() {
+  $('#gam').value = P.gamme || ''; $('#ton').value = P.ton; $('#ton').disabled = $('#eg').disabled = $('#bloc').disabled = !P.gamme;
+  $('#gdesc').textContent = P.gamme ? `${nomsGamme(P.ton, P.gamme).join(' · ')}. ${P.ton === MODE[P.gamme][2] ? MODE[P.gamme][3] : MODE[P.gamme][3].replace(/ ?De \S+ à [^.:]*(\.| : c’est)/, (_, f) => f === '.' ? '' : ' C’est').trim()}` : 'Choisissez un mode : les touches qui n’en font pas partie seront grisées.';
+  toutLacher(); dessinerClavier();
+}
+$('#gam').onchange = e => { const k = e.target.value; P.gamme = k || null; P.fixe = !!k; if (k) P.ton = MODE[k][2]; montrerGamme(); garder(); e.target.blur(); };
+$('#ton').onchange = e => { P.ton = +e.target.value; P.fixe = true; montrerGamme(); garder(); e.target.blur(); };
+$('#bloc').onchange = e => e.target.blur();
+$('#eg').onclick = () => {
+  audio(); demoVoix.forEach(v => v.stop(ctx.currentTime)); demoVoix = [];
+  const g = [...GAMMES[P.gamme], 12], suite = [...g, ...g.slice(0, -1).reverse()], m0 = S.bas + ((P.ton - S.bas) % 12 + 12) % 12, t = ctx.currentTime + .06, now = performance.now() + 60 + latence() * 1000, p = { type: 'melodie', inst: S.inst };
+  demo = suite.map((d, i) => { const v = sonner(G, p, m0 + d, t + i * .36, .85, voieLive.entree); v.stop(t + i * .36 + .32); demoVoix.push(v); return { m: m0 + d, a: now + i * 360, z: now + i * 360 + 320 }; });
+};
+
+/* ----- Rythmes antiques ----- */
+remplirGroupes($('#pied'), PIEDS, k => k);
+for (const [s, d] of [['#pl', 0], ['#pb', 1]]) { PERCUS.forEach((n, i) => $(s).append(new Option(n, i))); $(s).value = d; }
+function montrerPied() {
+  const [m, d] = PIED[$('#pied').value], z = $('#schema'); z.textContent = ''; $('#pdesc').textContent = d;
+  for (const g of m.split(' ')) { const s = document.createElement('span'); for (const c of g) if (c !== '.') { const e = document.createElement('i'); e.className = c === 'L' ? 'l' : 'b'; s.append(e); } if (s.children.length) z.append(s); }
+  z.setAttribute('role', 'img'); z.setAttribute('aria-label', m.replace(/L/g, 'longue ').replace(/b/g, 'brève ').replace(/\./g, ''));
+}
+$('#pied').onchange = e => { montrerPied(); e.target.blur(); }; for (const s of ['#pl', '#pb', '#pu']) $(s).onchange = e => e.target.blur();
+$('#poser').onclick = () => {
+  if (S.rec) return dire('Terminez la prise avant d’installer un rythme');
+  const p = pisteRythme($('#pied').value, +$('#pl').value, +$('#pb').value, +$('#pu').value); p.id = ++S.ids;
+  if (S.lecture) stop(); memoriser(); const i = P.pistes.findIndex(x => x.rythme); if (i >= 0) P.pistes[i] = p; else P.pistes.push(p);
+  afficherPistes(); demarrer(0); dire(`${p.nom} installé. Jouez par-dessus, ou enregistrez.`);
+};
+montrerPied();
 
 /* ----- Fichiers ----- */
 function telecharger(donnees, nom, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([donnees], { type })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
@@ -792,7 +936,7 @@ $('#metro').onclick = e => { S.metro = !S.metro; e.target.setAttribute('aria-pre
 $('#eff').onclick = effacerPrise;
 $('#om').onclick = () => octave(-12); $('#op').onclick = () => octave(12);
 $('#rev').oninput = e => { P.reverb = +e.target.value; if (G) G.reverb.gain.setTargetAtTime(P.reverb, ctx.currentTime, .02); garder(); };
-$('#comp').onclick = () => remplacer(() => charger(composer($('#amb').value, $('#mel').checked)));
+$('#comp').onclick = () => { remplacer(() => { const r = P.pistes.filter(p => p.rythme); const c = composer($('#amb').value, $('#mel').checked, P.fixe && P.gamme ? P : null); if (r.length) c.pistes = [...c.pistes.filter(p => p.type !== 'percu'), ...r]; charger(c); }); dire(`Accompagnement en ${NOTES[P.ton]}, ${MODE[P.gamme][0].toLowerCase()}`); };
 $('#vide').onclick = () => { if (S.lecture) stop(); remplacer(() => charger({ pistes: [] })); dire('Pistes retirées'); };
 $('#undo').onclick = () => { if (S.rec || !histo.length) return; const l = S.lecture; if (l) stop(); charger(JSON.parse(histo.pop())); if (l && P.pistes.length) demarrer(0); };
 $('#sm').onclick = sauverMidi; $('#om2').onclick = () => $('#fic').click();
