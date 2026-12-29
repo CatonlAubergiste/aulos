@@ -155,7 +155,7 @@ h2{font-size:17px;margin:6px 0 0;font-weight:600}
     </div>
     <p class="note" id="adesc"></p>
     <div class="rang">
-      <label>Intro <select id="ci"><option value="">Aucune</option><option value="rythme" selected>Rythme seul</option><option value="instrument">Instrument seul</option></select></label>
+      <label>Intro <select id="ci"><option value="">Aucune</option><option value="rythme">Rythme seul</option><option value="instrument" selected>Instrument seul (expose le thème)</option></select></label>
       <label>Boucle <select id="cn"></select></label>
       <label>Pont <select id="cp"><option value="">Aucun</option><option value="1" selected>Avec un pont</option></select></label>
       <label>Outro <select id="co"><option value="">Aucune</option><option value="rythme">Rythme seul</option><option value="instrument" selected>Instrument seul</option></select></label>
@@ -163,7 +163,9 @@ h2{font-size:17px;margin:6px 0 0;font-weight:600}
     </div>
     <div class="rang">
       <button id="comp" class="or grand">Composer</button>
+      <button id="autre" title="Garde l’accompagnement et invente une autre mélodie">Autre mélodie</button>
       <label><input id="mel" type="checkbox" checked> avec une mélodie</label>
+      <label id="lpo">qui tourne autour de <select id="cpo"><option value="">une note au choix</option><option value="tonique">la tonique</option><option value="quinte">la quinte</option><option value="quarte">la quarte</option></select></label>
       <label><input id="ctempo" type="checkbox"> garder mon tempo</label>
       <button id="fin">Terminer le morceau</button>
     </div>
@@ -175,16 +177,26 @@ h2{font-size:17px;margin:6px 0 0;font-weight:600}
   <div class="rang"><h2>Pistes</h2><button id="undo">Annuler</button><button id="vide">Tout retirer</button></div>
   <div id="pistes"></div>
   <div class="rang">
-    <button id="sm" class="or">Télécharger en MIDI</button><button id="om2">Ouvrir un MIDI</button>
+    <button id="sm" class="or">Télécharger en MIDI</button><button id="om2">Ouvrir un MIDI</button><button id="sg" title="Un fichier à ouvrir dans l’onglet Aulos de Godot">Télécharger pour Godot</button>
     <button id="sw">Télécharger en WAV</button><label id="lw">Contenu du WAV <select id="qw"><option value="boucle">Boucle sans coupure</option><option value="entier">Morceau entier (la boucle deux fois)</option><option value="jeu">Pour un jeu : intro, boucle et outro séparées</option></select></label>
     <input id="fic" type="file" accept=".mid,.midi,audio/midi" hidden>
   </div>
 </div>
 <div id="p2" hidden>
   <div style="display:grid;gap:14px">
+    <section class="pan">
+      <div class="rang"><strong>Pas de marche</strong>
+        <label>Sol <select id="psol"></select></label>
+        <label>Marcheur <select id="ppoids"></select></label>
+        <label>Premier pied <select id="ppied"><option value="gauche">gauche</option><option value="droite">droite</option></select></label>
+        <label>Pas par minute <input id="pcad" type="range" min="60" max="200" step="2"><span id="pcadv"></span></label>
+      </div>
+      <div class="rang"><button id="pj" class="vert">Écouter les 4 pas</button><button id="pn">Autres pas</button><button id="pd" class="or">Télécharger les 4 pas</button><button id="pz">Télécharger les pas séparés</button></div>
+    </section>
+    <canvas id="onde" aria-hidden="true"></canvas>
+    <strong>Sons d’interface et d’action</strong>
     <div id="sfxb"></div>
     <p class="note">Chaque clic invente un nouveau son.</p>
-    <canvas id="onde" aria-hidden="true"></canvas>
     <div class="rang"><button id="sr" class="vert">Rejouer</button><button id="sn">Nuancer</button><label>Onde <select id="so"><option>Carré<option>Triangle<option>Scie<option>Sinus<option>Bruit</select></label><button id="sd" class="or">Télécharger en WAV</button></div>
     <div id="regl"></div>
   </div>
@@ -195,9 +207,10 @@ h2{font-size:17px;margin:6px 0 0;font-weight:600}
 const $ = s => document.querySelector(s);
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 const borne = (x, a, b) => Math.min(b, Math.max(a, x));
-const entier = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const reel = (a, b) => a + Math.random() * (b - a);
-const un = l => l[Math.floor(Math.random() * l.length)];
+let alea = Math.random; // le compositeur y branche un hasard reproductible
+const entier = (a, b) => a + Math.floor(alea() * (b - a + 1));
+const reel = (a, b) => a + alea() * (b - a);
+const un = l => l[Math.floor(alea() * l.length)];
 
 const COULEURS = { grave: '#d9713c', flute: '#6cc4a1', corde: '#e3b34c', percu: '#d65a6f', nature: '#7fa6d9', synth: '#a594ea' };
 // base : première note du clavier ; gm : instrument MIDI General MIDI le plus proche
@@ -583,24 +596,33 @@ function metreDesBlocs(R, mes) {
 
 /** Compose un morceau. o : { nom, gamme, ton, rythme, mesures, parties, intro, pont, outro, melodie, tempo, R, mes } */
 function composer(o) {
-  const A = AMBIANCES[o.nom], gamme = o.gamme || un(A.ga), ton = o.ton ?? (Math.random() < .5 ? MODE[gamme][2] : entier(0, 11)), g = GAMMES[gamme], n = g.length, dec = ton > 6 ? ton - 12 : ton;
+  const avant = alea; try { return composerAvec(o); } finally { alea = avant; }
+}
+const hasard = g => () => { g = g + 0x6d2b79f5 | 0; let t = Math.imul(g ^ g >>> 15, 1 | g); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+/** o.graine fixe l'accompagnement, o.grM la mélodie : on peut ainsi changer l'une sans toucher à l'autre. */
+function composerAvec(o) {
+  const hAcc = hasard(o.graine), hMel = hasard(o.grM); alea = hAcc;
+  const A = AMBIANCES[o.nom], gamme = o.gamme || un(A.ga), ton = o.ton ?? (alea() < .5 ? MODE[gamme][2] : entier(0, 11)), g = GAMMES[gamme], n = g.length, dec = ton > 6 ? ton - 12 : ton, tempo = o.tempo || entier(...A.te);
   const Q = g.includes(7) ? g.indexOf(7) : g.indexOf(6), rythme = o.rythme === 'auto' ? un(A.ry) : o.rythme, blocs = rythme === 'blocs', libre = !rythme;
   const M = blocs ? metreDesBlocs(o.R, o.mes) : libre ? { mes: 4, per: 1 } : metreDuPied(rythme), mes = M.mes;
   const arr = x => Math.ceil(x / M.per) * M.per, N = arr(o.mesures), I = o.intro ? arr(o.parties) : 0, B = o.pont ? arr(o.parties) : 0, O = o.outro ? arr(o.parties) : 0;
   const deg = (inst, d) => INSTRUMENTS[inst].base + dec + 12 * Math.floor(d / n) + g[(d % n + n) % n];
-  // Phrases : A A' B A'' par blocs de `bl` mesures ; chaque phrase a son plan d'accords (degrés).
-  const bl = M.per > 1 ? M.per : N >= 8 ? 2 : 1, plan = () => Array.from({ length: bl }, (_, i) => i ? un([0, n - 1, 3 % n, Q]) : 0), H = { A: plan(), B: plan(), P: plan() };
-  H.B[0] = un([3 % n, n - 1, 0]); H.P[0] = un([Q, 3 % n]);
-  const lettre = (sec, i) => sec === 'pont' ? 'P' : Math.floor(i / bl) % 4 === 2 ? 'B' : 'A', h = (sec, i) => H[lettre(sec, i)][i % bl];
-  const motifs = { A: un(LIBRES[1]), B: un(LIBRES[1]), P: un(LIBRES[0]) };
-  const syl = (sec, i, e = 1) => libre ? (e === 1 ? motifs : motifsE[e])[lettre(sec, i)].map(([s, l]) => ({ s: s / 4, l: l / 4, fort: s % 8 === 0, longue: l >= 4 })) : M.syl(i);
-  const motifsE = [0, 1, 2].map(e => ({ A: un(LIBRES[e]), B: un(LIBRES[e]), P: un(LIBRES[Math.max(0, e - 1)]) }));
+  // Une phrase dure `bl` mesures. Le thème = Q (question, qui reste en suspens) + R (réponse, qui se pose) ; les deux ont la même tête.
+  // B : la tête du thème reprise plus haut ou plus bas, on s'éloigne. « ~ » : reprise légèrement variée.
+  const bl = M.per > 1 ? M.per : N < 4 ? 1 : 2, nbA = Math.ceil(N / bl);
+  const ordre = j => nbA === 1 ? 'R' : nbA === 2 ? 'QR'[j] : nbA === 3 ? (bl === 1 ? 'QQR' : 'QBR')[j] : j === nbA - 1 ? 'R' : (j < 4 ? ['Q', 'R', 'B', 'R'] : ['Q~', 'R~', 'B', 'R'])[j % 4];
+  const lettre = (sec, i) => sec === 'pont' ? 'P' : sec !== 'boucle' ? 'R' : ordre(Math.floor(i / bl))[0];
+  // L'harmonie reste posée sous le thème, et ne bouge que lorsque la mélodie s'éloigne.
+  const loin = [3 % n, n - 1], H = { Q: k => k === bl - 1 ? n - 1 : 0, R: () => 0, B: (k => i => i === bl - 1 ? n - 1 : k[i % 2])([...loin].sort(() => alea() - .5)), P: (k => i => i === bl - 1 ? n - 1 : k[i % 2])([un([3 % n, Q]), un(loin)]) };
+  const h = (sec, i) => H[lettre(sec, i)](i % bl);
+  const motif3 = e => { const a = un(LIBRES[e]); return { Q: a, R: a, B: a, P: a }; }, motifsE = [0, 1, 2].map(motif3);
+  const syl = (sec, i, e = 1) => libre ? motifsE[e][lettre(sec, i)].map(([s, l]) => ({ s: s / 4, l: l / 4, fort: s % 8 === 0, longue: l >= 4 })) : M.syl(i);
 
   const roles = {
     bourdon(sec, m, e, I) { const r = []; for (let i = 0; i < m; i++) { const d = e ? h(sec, i) : 0; r.push([i * mes, d, mes, .85], [i * mes, d + Q, mes, .5]); } return r; },
     basse(sec, m, e) {
       const r = []; for (let i = 0; i < m; i++) {
-        const S = syl(sec, i, e), d = h(sec, i), choix = S.filter((x, k) => !k || x.fort || e === 2 || e === 1 && x.longue && Math.random() < .5);
+        const S = syl(sec, i, e), d = h(sec, i), choix = S.filter((x, k) => !k || x.fort || e === 2 || e === 1 && x.longue && alea() < .5);
         choix.forEach((x, k) => { const fin = choix[k + 1]?.s ?? mes; r.push([i * mes + x.s, k === 0 ? d : i === m - 1 && k === choix.length - 1 ? n - 1 : un([d, d, d + Q, d + n]), Math.min(fin - x.s, 2), x.fort ? .95 : .72]); });
       } return r;
     },
@@ -608,16 +630,14 @@ function composer(o) {
       const f = formes[sec === 'pont' ? 1 : 0], r = []; let k = 0;
       for (let i = 0; i < m; i++) {
         const S = syl(sec, i, 1), d = h(sec, i), T = e && !libre ? Array.from({ length: mes * 2 }, (_, j) => j / 2) : libre ? Array.from({ length: e ? 8 : 4 }, (_, j) => j * (e ? .5 : 1)) : S.map(x => x.s);
-        k = 0; for (const s of T) { const fort = S.some(x => x.s === s && x.fort); if (e < 2 && s && !fort && Math.random() < .14) { k++; continue; } r.push([i * mes + s, borne(f[k++ % f.length] + d, 0, 14), e ? .75 : 1.5, fort ? .9 : .62]); }
+        k = 0; for (const s of T) { if (o.melodie && sec === 'boucle' && i < bl && s && !S.some(x => x.s === s && x.fort)) { k++; continue; } const fort = S.some(x => x.s === s && x.fort); if (e < 2 && s && !fort && alea() < .14) { k++; continue; } r.push([i * mes + s, borne(f[k++ % f.length] + d, 0, 14), e ? .75 : 1.5, fort ? .9 : .62]); }
       } return r;
     },
     melodie(sec, m, e) {
-      const nb = Math.max(1, Math.ceil(m / bl)), r = [];
+      const nb = Math.ceil(m / bl), r = [];
       for (let j = 0; j < nb; j++) {
-        const L = sec === 'pont' ? 'P' : sec === 'intro' || sec === 'outro' ? (j % 2 ? 'B' : 'A') : 'AABA'[j % 4], ph = phrase(L, e).map(x => [...x]), z = ph.at(-1), y = ph.at(-2), der = j === nb - 1;
-        if (z) if (der) { z[1] = z[1] > n + 2 && sec !== 'outro' ? 2 * n > 14 ? n : 2 * n : n; if (y) y[1] = z[1] + un([1, -1]); if (sec === 'outro' || sec === 'intro') z[2] = bl * mes - z[0]; } // conclusion sur la tonique
-        else if (j % 4 === 1) { z[1] = Q + (z[1] > n + 1 ? n : 0); if (y) y[1] = z[1] + un([1, -1]); } // réponse, en suspens sur la quinte
-        for (const x of ph) if (j * bl * mes + x[0] < m * mes) r.push([j * bl * mes + x[0], borne(x[1], 0, 14), x[2], x[3]]);
+        const der = j === nb - 1, L = sec === 'pont' ? der ? 'W' : 'P' : sec === 'intro' ? 'Q' : sec === 'outro' ? der ? 'O' : 'Q' : ordre(j);
+        for (const x of phrase(L, e, Math.min(bl, m - j * bl), sec === 'boucle' && der)) r.push([j * bl * mes + x[0], borne(x[1], 0, 14), x[2], x[3], x[4]]);
       } return r;
     },
     percu(sec, m, e) {
@@ -641,30 +661,90 @@ function composer(o) {
     },
   };
   const F = [[0, Q, n, n + 2, n, Q], [n, Q, 2, 0], [0, 2, Q, n, Q, 2], [0, Q, n + 2, n]], formes = [un(F), un(F)], memoP = {};
-  /** Une note par syllabe, comme dans le chant grec ; plus calme : on en saute ; plus vif : on dédouble des longues. */
-  function phrase(L, e) {
-    if (memoP[L + e]) return memoP[L + e];
-    const sec = L === 'P' ? 'pont' : 'boucle', i0 = L === 'B' ? 2 * bl : 0, T = [];
-    for (let i = 0; i < bl; i++) for (const x of syl(sec, i0 + i, e)) {
-      if (!libre && T.length && !x.fort && Math.random() < [.6, .12, .05][e]) continue;
-      if (!libre && x.l >= 1 && Math.random() < [0, .15, .35][e]) T.push([i * mes + x.s, x, i], [i * mes + x.s + x.l / 2, { ...x, fort: false }, i]); else T.push([i * mes + x.s, x, i]);
-    }
-    let d = L === 'P' ? n + un([1, 2, 3]) : un([Q, n, n, n + 2]), sens = un([1, -1]);
-    return memoP[L + e] = T.map(([t, x, i], k) => {
-      if (k) { if (Math.random() < .3) sens = -sens; d += sens * (Math.random() < .75 ? 1 : 2); if (d > 13 || d < 2) { sens = -sens; d = borne(d, 2, 13) + sens; } }
-      if (x.fort && Math.random() < .7) { const a = h(sec, i0 + i), st = [a, a + Q, a + n, a + n + Q].filter(s => s >= 0 && s <= 14); d = st.reduce((p, c) => Math.abs(c - d) < Math.abs(p - d) ? c : p, st[0]); }
-      return [t, d, Math.min((T[k + 1]?.[0] ?? bl * mes) - t, Math.max(x.l * 1.5, 1.5)), x.fort ? .92 : .74];
+  /* ----- La mélodie : tout tourne autour d'une note-pôle, comme la « mèse » des Grecs ----- */
+  let pole, pole2, cote, ecart, theme = null; // le motif
+  function preparerMelodie() {
+    const quarte = g.indexOf(5) < 0 ? Q : g.indexOf(5); pole = { tonique: n, quinte: Q, quarte }[o.pole] ?? un([Q, n, n]);
+    cote = un([1, 1, -1]); ecart = pole > n ? un([2, -2]) : un([2, 3, 2, -2]); pole2 = pole + un([2, 3, -2].filter(x => x !== ecart));
+  }
+  // Têtes de thème : degrés autour du pôle (0) avant de s'y poser. Peu de notes, un dessin net, vite reconnu.
+  const TETES = [[[]], [[-2], [-1], [1], [2]], [[-2, -1], [0, 1], [2, 1], [-1, 1], [0, 2], [-3, -1]], [[0, 0, 1], [-1, 0, 1], [0, 2, 1], [2, 1, 1], [0, 1, -1], [-2, -2, -1]], [[0, 0, 2, 1], [0, 1, 0, -1], [-2, -1, 0, 1], [2, 1, 2, 1], [0, 0, 1, 1]]];
+  /** Notes de liaison entre deux étapes : on arrive sur la cible par le degré voisin ; s'il reste du temps, on brode autour du départ. */
+  function relier(a, b, c, s) {
+    if (c <= 0) return [];
+    if (a === b) return [[], [a + s], [a + s, a], [a, a + s, a], [a + s, a, a - s, a]][Math.min(c, 4)].concat(Array.from({ length: Math.max(0, c - 4) }, (_, i) => i % 2 ? a : a + s));
+    const v = Math.sign(b - a), pas = []; for (let d = a + v; d !== b; d += v) pas.push(d);
+    if (c <= pas.length) return pas.slice(-c); // un saut d'abord, puis des degrés conjoints
+    const reste = c - pas.length, brode = Array.from({ length: reste }, (_, i) => (reste - i) % 2 ? a : a - v); return [...brode, ...pas];
+  }
+  /** Le motif : trois à cinq notes, une seule mesure. Il se pose sur le pôle et se répète aussitôt. */
+  function creerMotif(e) {
+    const T = syl('boucle', 0, e), but = Math.min(mes * .5, 2.5), pres = l => l.reduce((p, c) => Math.abs(c.s - but) - (c.fort || c.longue ? .55 : 0) < Math.abs(p.s - but) - (p.fort || p.longue ? .55 : 0) ? c : p);
+    const pose = pres(T.length > 1 ? T.slice(1) : T); let av = T.filter(x => x.s < pose.s - 1e-6); const max = [2, 3, 4][e];
+    while (av.length > max) { const f = av.findLastIndex((x, i) => i && !x.fort); av.splice(f > 0 ? f : av.length - 1, 1); }
+    const reste = mes - pose.s, echo = e && reste >= 2.5 ? T.find(x => x.s >= pose.s + 1.4 && (x.fort || x.longue) && mes - x.s >= .9) : null; // longue mesure : on redit le pôle au lieu de l'étirer
+    return { av, pose, echo, dessin: un(TETES[av.length]) };
+  }
+  /** Phrase : une mesure par motif. Q : motif, motif. R : motif, conclusion. B, P : le motif sur une autre note. « ~ » : la reprise est légèrement ornée. */
+  /** Mesures d'une phrase : m = motif, o = motif orné, t = trait rapide, c = conclusion posée. */
+  function planPhrase(L, nc, final) {
+    const l = L[0], fin = final && nbA > 2 || l === 'O' ? 'c' : 't';
+    if (nc === 1) return [l === 'W' || l === 'R' && nbA > 2 ? 't' : l === 'O' ? 'c' : 'm'];
+    if (nc === 2) return l === 'Q' ? ['m', L.includes('~') ? 'o' : 'm'] : ['m', fin];
+    return Array.from({ length: nc }, (_, k) => k === nc - 1 ? fin : k % 3 === 2 ? 't' : k % 3 === 1 && L.includes('~') ? 'o' : 'm');
+  }
+  /** Trait rapide après le motif : il monte, descend, ou fait les deux, puis se pose. Chaque trait diffère du précédent. */
+  let dessins = [];
+  function trait(r, t0, dep, but, retour) {
+    const pas = tempo > 120 || (INSTRUMENTS[chant[0]].att || 0) > .1 ? .5 : .25, pose = Math.min(mes - 1, Math.max(Math.round(theme.pose.s * 2) / 2, pas * 4)), n = Math.min(8, Math.round(pose / pas)), avance = pose - n * pas;
+    const suite = Array.from({ length: n }, (_, i) => i), esc = i => Math.floor(i / 3) + i % 3, k = Math.min(n, 6);
+    const F = {
+      arche: () => { const a = Math.floor(n / 2), h = but + 1 + n - a; return [suite.map(i => i < a ? h - a + 1 + i : h - (i - a) - 1), but]; },          // monte puis descend
+      vague: () => { const [v] = F.arche(); return [v.map(x => 2 * but - x), but]; },                                                              // descend puis monte
+      monte: () => [suite.map(i => i < n - k ? dep : dep + 1 + i - (n - k)), dep + k + 1],
+      descend: () => [suite.map(i => i < n - k ? dep : dep - 1 - i + (n - k)), dep - k - 1],
+      escalierHaut: () => [suite.map(i => dep + esc(i)), dep + esc(n - 1) + 1],                                                                      // do ré mi, ré mi fa…
+      escalierBas: () => [suite.map(i => dep - esc(i)), dep - esc(n - 1) - 1],
+    };
+    if (!dessins.length) dessins = Object.keys(F).map(x => [alea(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const va = x => { const [v, a] = F[x](); return [...v, a].every(y => y >= 0 && y <= 14) && (!retour || x === 'arche' || x === 'vague'); };
+    const i = dessins.findIndex(va), nom = i >= 0 ? dessins.splice(i, 1)[0] : 'arche'; if (i >= 0) dessins.push(nom);
+    const [v, a] = F[nom]();
+    if (avance >= .5) r.push([t0, dep, avance, .8]);
+    v.forEach((d, i) => r.push([t0 + avance + i * pas, d, pas, .64 + .22 * i / n])); r.push([t0 + pose, a, Math.max(.5, mes - .5 - pose), .92]);
+  }
+  function phrase(L, e, lb, final) {
+    theme ??= creerMotif(e); const { av, pose, echo, dessin } = theme, l = L[0], r = [];
+    const c0 = l === 'B' ? pole + ecart : l === 'P' || l === 'W' ? pole2 : pole, arrivee = { R: pole, B: pole + Math.sign(ecart), W: pole + Math.sign(pole2 - pole), O: pole === n ? n : 0 }[l] ?? pole + cote;
+    const motif = (t0, c, orne) => {
+      av.forEach((x, i) => r.push([t0 + x.s, c + dessin[i], Math.min((av[i + 1]?.s ?? pose.s) - x.s, 2), x.fort ? .9 : .76, 1]));
+      const fin = echo ? echo.s : Math.max(pose.s + .5, mes - .25), d = fin - pose.s, z = Math.max(.5, Math.floor(d) / 2);
+      if (orne && d >= 1) r.push([t0 + pose.s, c, z, .92, 1], [t0 + pose.s + z, c + 1, .25, .62], [t0 + pose.s + z + .25, c, d - z - .25, .78]); else r.push([t0 + pose.s, c, d, .92, 1]);
+      if (echo) r.push([t0 + echo.s, c, Math.max(.5, mes - .25 - echo.s), .8, 1]);
+    };
+    // Conclusion : le dessin du motif renversé, puis une note tenue. L'oreille reconnaît la réponse.
+    const conclure = (t0, long) => {
+      const a = arrivee === pole ? dessin.map(d => pole - d) : relier(c0, arrivee, av.length, 1);
+      av.forEach((x, i) => r.push([t0 + x.s, a[i], Math.min((av[i + 1]?.s ?? pose.s) - x.s, 2), x.fort ? .84 : .7])); r.push([t0 + pose.s, arrivee, Math.max(.5, long - .5 - pose.s), .9]);
+    };
+    const pleines = Array.from({ length: lb }, (_, i) => i).filter(i => libre || M.syl(i).length); // un vers peut finir par une mesure de silence
+    planPhrase(L, pleines.length, final).forEach((genre, k) => {
+      const t0 = pleines[k] * mes;
+      if (genre === 'c') conclure(t0, mes); else if (genre === 't') trait(r, t0, c0, arrivee, l === 'W' || final);
+      else motif(t0, l === 'B' && k % 3 ? c0 - Math.sign(ecart) : c0, genre === 'o');
     });
+    return r;
   }
 
   const cou = A.co.filter(c => (o.melodie || c[1] !== 'melodie') && !(blocs && c[0] === 'Percussions'));
   const chant = cou.find(c => c[1] === 'melodie') || cou.find(c => c[1] === 'arpege') || cou.find(c => !['nature', 'percu', 'gong'].includes(c[1]));
   const pistes = cou.map(c => {
     const [inst, role, e, vol] = c, per = role === 'percu' || role === 'gong', type = per ? 'percu' : role === 'nature' ? 'nature' : 'melodie';
-    const conv = (l, t0 = 0) => l.map(([t, d, l, v]) => ({ t: t0 + t, d: per ? .2 : l * .96, v, m: per ? d : deg(inst, d) })), faire = (sec, m) => roles[role](sec, m, e);
-    const p = { inst, nom: inst, type, len: (N + B) * mes, vol, muet: false, solo: false, notes: [] }; if (type === 'nature') return p;
+    const conv = (l, t0 = 0) => l.map(([t, d, l, v, th]) => ({ ...(th ? { th: 1 } : {}), t: t0 + t, d: per ? .2 : l * .96, v, m: per ? d : deg(inst, d) })), faire = (sec, m) => { if (role !== 'melodie') return roles[role](sec, m, e); alea = hMel; if (pole === undefined) preparerMelodie(); try { return roles.melodie(sec, m, e); } finally { alea = hAcc; } };
+    const p = { inst, nom: inst, type, len: (N + B) * mes, vol: role === 'melodie' ? Math.min(1, vol * 1.15) : vol, muet: false, solo: false, notes: [] }; if (type === 'nature') return p;
     p.notes = conv(faire('boucle', N)); if (B) p.notes.push(...conv(faire('pont', B), N * mes));
     const joue = k => k === 'rythme' ? per : c === chant;
+    if (role === 'melodie') { p.melodie = true; p.pole = deg(inst, pole); }
     if (I && joue(o.intro)) p.intro = conv(faire('intro', I)); if (O && joue(o.outro)) p.outro = conv(faire('outro', O));
     if (O && role === 'arpege' && c === chant && o.outro === 'instrument') { const f = (O - 1) * mes; p.outro = p.outro.filter(x => x.t < f - 1e-6).concat(conv([[f, 0, mes, .9], [f + .12, Q, mes, .8], [f + .24, n, mes, .8]])); }
     return p;
@@ -673,7 +753,7 @@ function composer(o) {
     const jouer = Z => { const r = []; for (let a = 0; a < Z; a += o.R.len) for (const x of notes) if (a + x.t < Z - 1e-6) r.push({ ...x, t: a + x.t }); return r; };
     pistes.push({ inst: 'Percussions', nom: 'Rythme, ligne ' + (i + 1), type: 'percu', rythme: { ligne: i + 1 }, len: o.R.len, vol: 1, muet: false, solo: false, notes, ...(I && o.intro === 'rythme' ? { intro: jouer(I * mes) } : {}), ...(O && o.outro === 'rythme' ? { outro: [...jouer((O - 1) * mes), { t: (O - 1) * mes, d: .2, m: 0, v: 1 }] } : {}) });
   }
-  return { tempo: o.tempo || entier(...A.te), reverb: A.rev, gamme, ton, mes, mix: 2, pistes, forme: { intro: I * mes, boucle: (N + B) * mes, pont: B * mes, outro: O * mes, nom: o.nom, rythme: blocs ? 'mes blocs' : rythme || 'rythme libre' } };
+  return { tempo, reverb: A.rev, gamme, ton, mes, mix: 2, pistes, forme: { intro: I * mes, boucle: (N + B) * mes, pont: B * mes, outro: O * mes, nom: o.nom, rythme: blocs ? 'mes blocs' : rythme || 'rythme libre', o: { ...o, R: null } } };
 }
 /* ===== Fichiers MIDI ===== */
 const PPQ = 480;
@@ -749,6 +829,35 @@ function ecrireZip(fichiers) {
   }
   const L = central.reduce((n, x) => n + x.byteLength, 0), f = new DataView(new ArrayBuffer(22)); f.setUint32(0, 0x06054b50, true); f.setUint16(8, fichiers.length, true); f.setUint16(10, fichiers.length, true); f.setUint32(12, L, true); f.setUint32(16, pos, true);
   return new Blob([...morceaux, ...central, f.buffer], { type: 'application/zip' });
+}
+
+/* ===== Pas de marche : talon, puis pointe. Tout est calculé, aucun enregistrement. ===== */
+const SOLS = { dur: 'Sol dur', gravier: 'Graviers', terre: 'Terre' };
+const POIDS = { leger: ['Personne légère', { f: 1.3, bas: .3, d: .8, ecart: .07, niv: .4, cad: 124 }], moyen: ['Personne moyenne', { f: 1, bas: .7, d: 1, ecart: .095, niv: .62, cad: 110 }], lourd: ['Personne lourde', { f: .74, bas: 1.3, d: 1.3, ecart: .135, niv: .88, cad: 92 }] };
+function unPas(sol, poids, droite, graine) {
+  const SR = 44100, p = POIDS[poids][1], h = hasard(graine), al = () => h() * 2 - 1, f = p.f * (droite ? .94 : 1.02) * (.96 + .08 * h()), s = new Float32Array(SR * .5 | 0), e = p.ecart * (.92 + .16 * h());
+  const souffle = (t, fr, q, chute, g, att = .001) => { const c = 2 * Math.sin(Math.PI * Math.min(fr, 7000) / SR), i0 = t * SR | 0; let lo = 0, ba = 0; for (let i = i0; i < s.length; i++) { const x = (i - i0) / SR; lo += c * ba; ba += c * (al() - lo - q * ba); const v = Math.min(1, x / att) * Math.exp(-x * chute); if (x > .02 && v < .0008) break; s[i] += ba * v * g; } };
+  const choc = (t, f0, f1, chute, g) => { const i0 = t * SR | 0; let ph = 0; for (let i = i0; i < s.length; i++) { const x = (i - i0) / SR; ph += 2 * Math.PI * (f1 + (f0 - f1) * Math.exp(-x * 45)) / SR; s[i] += Math.sin(ph) * Math.min(1, x / .002) * Math.exp(-x * chute) * g; } };
+  const grain = (t, fr, chute, g) => { const i0 = Math.max(0, t) * SR | 0; let ph = h() * 6; for (let i = 0; i < SR * .025 && i0 + i < s.length; i++) { const v = Math.exp(-i / SR * chute); ph += 2 * Math.PI * fr / SR; s[i0 + i] += (Math.sin(ph) * .6 + al() * .4) * v * g * Math.min(1, i / 12); } };
+  const cloche = () => (h() + h() + h()) / 1.5 - 1; // hasard regroupé autour de 0
+  if (sol === 'dur') {
+    souffle(0, 2100 * f, .9, 150, 1); souffle(0, 880 * f, .8, 62 / p.d, .55); choc(0, 170 * f, 82 * f, 30 / p.d, .34 * p.bas);
+    souffle(e, 2700 * f, .9, 170, .42); souffle(e, 1150 * f, .8, 75 / p.d, .3); choc(e, 140 * f, 78 * f, 38, .14 * p.bas); souffle(e * .3, 4200, 1.2, 28, .035, .02);
+    for (const [r, g] of [[.023, .13], [.041, .08]]) for (let i = s.length - 1, d = r * SR | 0; i >= d; i--) s[i] += s[i - d] * g; // la pierre renvoie un peu le son
+  } else if (sol === 'gravier') {
+    choc(0, 120 * f, 62 * f, 32, .32 * p.bas); souffle(0, 2300 * f, .7, 26 / p.d, .3, .012); souffle(e + .02, 1900 * f, .7, 20 / p.d, .26, .025);
+    const nb = Math.round(60 * p.d * (p.bas + .45)); for (let k = 0; k < nb; k++) { const talon = h() < .5; grain(talon ? .028 + cloche() * .03 * p.d : e + .06 + cloche() * .065 * p.d, (1500 + 4600 * h() ** 1.4) * f, 260 + 900 * h(), .06 + .5 * h() ** 3); }
+  } else {
+    choc(0, 135 * f, 68 * f, 26 / p.d, .16 + .24 * p.bas); souffle(0, 620 * f, .8, 34 / p.d, 1.5, .005); choc(e, 105 * f, 62 * f, 32, .1 * p.bas); souffle(e, 470 * f, .8, 30 / p.d, .85, .012);
+    for (let k = 0; k < 9 * p.d; k++) grain(.01 + h() * (e + .06), (800 + 1500 * h()) * f, 500, .03 + .09 * h() ** 2);
+  }
+  let m = 0; for (const x of s) m = Math.max(m, Math.abs(x)); const z = SR * .06 | 0; for (let i = 0; i < s.length; i++) s[i] *= p.niv / m * Math.min(1, (s.length - 1 - i) / z); return s;
+}
+/** Quatre pas : gauche, droite, gauche, droite (ou l'inverse), en stéréo, prêts à boucler. */
+function quatrePas(o) {
+  const n = Math.round(60 / o.cadence * 44100), g = new Float32Array(n * 4), d = new Float32Array(n * 4), pas = [];
+  for (let k = 0; k < 4; k++) { const droite = k % 2 === (o.premier === 'droite' ? 0 : 1), s = unPas(o.sol, o.poids, droite, o.graine + k * 997), a = droite ? .5 : .86, b = droite ? .86 : .5; pas.push([droite, s]); for (let i = 0; i < s.length; i++) { const j = (k * n + i) % (4 * n); g[j] += s[i] * a; d[j] += s[i] * b; } }
+  return { g, d, pas };
 }
 
 /* ===== Bruitages 8 bits enrichis ===== */
@@ -890,7 +999,7 @@ function terminer() {
   S.fin = S.I + Math.max(1, Math.ceil((S.prog - S.I) / L)) * L; boutons(); dire(P.forme?.outro ? 'L’outro viendra à la fin de la boucle' : 'Arrêt à la fin de la boucle');
 }
 function stop() { if (S.rec) finirPrise(null); S.lecture = false; S.fin = null; clearInterval(horloge); arreterSons(); metroSeul(); boutons(); }
-function boutons() { $('#fin').disabled = !S.lecture || !!S.rec || S.fin !== null; $('#lw').hidden = !(P.forme?.intro || P.forme?.outro); $('#lire').textContent = S.lecture && !S.rec ? 'Arrêter' : 'Lecture'; $('#rec').textContent = S.rec ? 'Terminer' : 'Enregistrer'; $('#lire').disabled = !!S.rec || (!P.pistes.length && !S.lecture); $('#sm').disabled = !P.pistes.some(p => p.notes.length); $('#sw').disabled = !P.pistes.length; $('#undo').disabled = !histo.length; $('#vide').disabled = !P.pistes.length; $('#comp').disabled = !!S.rec; $('#eff').disabled = !!S.rec || !derniere(); }
+function boutons() { $('#fin').disabled = !S.lecture || !!S.rec || S.fin !== null; $('#autre').disabled = !!S.rec || !P.forme?.o || !P.pistes.some(p => p.melodie) || P.forme.o.rythme === 'blocs' && !R; $('#lw').hidden = !(P.forme?.intro || P.forme?.outro); $('#lire').textContent = S.lecture && !S.rec ? 'Arrêter' : 'Lecture'; $('#rec').textContent = S.rec ? 'Terminer' : 'Enregistrer'; $('#lire').disabled = !!S.rec || (!P.pistes.length && !S.lecture); $('#sm').disabled = !P.pistes.some(p => p.notes.length); $('#sw').disabled = $('#sg').disabled = !P.pistes.length; $('#undo').disabled = !histo.length; $('#vide').disabled = !P.pistes.length; $('#comp').disabled = !!S.rec; $('#eff').disabled = !!S.rec || !derniere(); }
 function changerTempo(x) {
   x = borne(Math.round(x) || 100, 40, 200);
   if (S.lecture) { const b = battement(); P.tempo = x; S.t0 = ctx.currentTime - b * spb(); S.prog = Math.max(S.prog, b); }
@@ -1219,9 +1328,15 @@ function majBlocsCompo() { const s = $('#cr'), o = [...s.options].find(x => x.va
 for (const s of ['#amb', '#cg', '#ct', '#cr', '#ci', '#cn', '#cp', '#co', '#cl']) $(s).addEventListener('change', e => { if (s === '#cg' && e.target.value) $('#ct').value = MODE[e.target.value][2]; expliquer(); e.target.blur(); });
 $('#comp').onclick = () => {
   const g = $('#cg').value, blocs = $('#cr').value === 'blocs';
-  const c = composer({ nom: $('#amb').value, gamme: g, ton: g && $('#ct').value !== '' ? +$('#ct').value : null, rythme: $('#cr').value, mesures: +$('#cn').value, parties: +$('#cl').value, intro: $('#ci').value, pont: $('#cp').value, outro: $('#co').value, melodie: $('#mel').checked, tempo: $('#ctempo').checked ? P.tempo : 0, R, mes: P.mes });
+  const c = composer({ nom: $('#amb').value, gamme: g, ton: g && $('#ct').value !== '' ? +$('#ct').value : null, rythme: $('#cr').value, mesures: +$('#cn').value, parties: +$('#cl').value, intro: $('#ci').value, pont: $('#cp').value, outro: $('#co').value, melodie: $('#mel').checked, tempo: $('#ctempo').checked ? P.tempo : 0, R, mes: P.mes, pole: $('#cpo').value, graine: Math.random() * 2 ** 31 | 0, grM: Math.random() * 2 ** 31 | 0 });
   if (S.lecture) stop(); memoriser(); P.fixe = false; charger({ ...c, fixe: !!g, blocs: blocs ? P.blocs : [[], []] }); demarrer(0);
   dire(`${$('#amb').value} : ${NOTES[P.ton]}, ${MODE[P.gamme][0].toLowerCase()}, ${P.forme.rythme.toLowerCase()}`);
+};
+$('#mel').onchange = () => { $('#lpo').hidden = !$('#mel').checked; }; $('#cpo').onchange = e => e.target.blur();
+$('#autre').onclick = () => {
+  const p = P.pistes.find(x => x.melodie), o = P.forme?.o; if (!p || !o) return;
+  const q = composer({ ...o, R, pole: $('#cpo').value, grM: Math.random() * 2 ** 31 | 0 }).pistes.find(x => x.melodie); memoriser();
+  Object.assign(p, { notes: q.notes, intro: q.intro, outro: q.outro, pole: q.pole }); afficherPistes(); noterForme(); boutons(); dire('Nouvelle mélodie, même accompagnement');
 };
 $('#fin').onclick = terminer;
 const pc = $('#partition'), pcx = pc.getContext('2d'); let fond = null, cleFond = '';
@@ -1238,7 +1353,7 @@ function dessinerPartition() {
       l.forEach((p, i) => {
         const y = 32 + i * HL, N = D.notes(p), ms = N.map(n => n.m), a = Math.min(...ms), z = Math.max(a + 1, ...ms); c.globalAlpha = audible(p, solo) ? 1 : .3;
         if (!petit) { c.fillStyle = '#f2e9dc'; c.fillText(p.nom, 12, y + HL / 2, G - 20); }
-        c.fillStyle = COULEURS[familleDe(p)]; for (const n of N) c.fillRect(X(n.t), y + 5 + (1 - (n.m - a) / (z - a)) * (HL - 15), Math.max(2, X(n.t + n.d) - X(n.t) - 1), 5); c.globalAlpha = 1;
+        c.fillStyle = COULEURS[familleDe(p)]; for (const n of N) { c.fillStyle = n.m === p.pole ? '#fff3d6' : COULEURS[familleDe(p)]; c.fillRect(X(n.t), y + 5 + (1 - (n.m - a) / (z - a)) * (HL - 15), Math.max(2, X(n.t + n.d) - X(n.t) - 1), 5); if (n.th) { c.fillStyle = '#e3b34c'; c.fillRect(X(n.t), y + HL - 6, X(n.t + n.d) - X(n.t) + 1, 2); } } c.globalAlpha = 1;
       });
     }
   }
@@ -1247,7 +1362,7 @@ function dessinerPartition() {
 }
 function noterForme() {
   const f = P.forme; if (!f) { $('#cnote').textContent = 'Composer remplace les pistes actuelles ; « Annuler » les rétablit.'; return; }
-  const s = b => `${Math.round(b * spb())} s`; $('#cnote').textContent = `${f.nom}, ${f.rythme.toLowerCase()}, mesure à ${P.mes} temps. ${f.intro ? `Intro de ${s(f.intro)}, puis b` : 'B'}oucle de ${s(f.boucle)} sans coupure${f.pont ? ', pont compris' : ''}. « Terminer le morceau » ${f.outro ? `joue l’outro (${s(f.outro)}) à la fin de la boucle` : 'arrête à la fin de la boucle'}.`;
+  const s = b => `${Math.round(b * spb())} s`; $('#cnote').textContent = `${f.nom}, ${f.rythme.toLowerCase()}, mesure à ${P.mes} temps. ${f.intro ? `Intro de ${s(f.intro)}, puis b` : 'B'}oucle de ${s(f.boucle)} sans coupure${f.pont ? ', pont compris' : ''}. « Terminer le morceau » ${f.outro ? `joue l’outro (${s(f.outro)}) à la fin de la boucle` : 'arrête à la fin de la boucle'}.`; const p = P.pistes.find(x => x.melodie); if (p?.pole) $('#cnote').textContent += ` La mélodie tourne autour de ${NOTES[p.pole % 12]}, en clair sur la partition. Le motif est souligné en jaune à chaque reprise.`;
 }
 
 /* ----- Commandes ----- */
@@ -1275,7 +1390,7 @@ $('#om').onclick = () => octave(-12); $('#op').onclick = () => octave(12);
 $('#rev').oninput = e => { P.reverb = +e.target.value; if (G) G.reverb.gain.setTargetAtTime(P.reverb, ctx.currentTime, .02); garder(); };
 $('#vide').onclick = () => { if (S.lecture) stop(); remplacer(() => charger({ pistes: [] })); dire('Pistes retirées'); };
 $('#undo').onclick = () => { if (S.rec || !histo.length) return; const l = S.lecture; if (l) stop(); charger(JSON.parse(histo.pop())); if (l && P.pistes.length) demarrer(0); };
-$('#sm').onclick = sauverMidi; $('#om2').onclick = () => $('#fic').click();
+$('#sm').onclick = sauverMidi; $('#sg').onclick = () => { telecharger(JSON.stringify({ aulosWeb: 1, ...P, gammeDegres: P.gamme ? GAMMES[P.gamme] : null }), (P.forme?.nom || 'morceau').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '_').toLowerCase() + '.aulos.json', 'application/json'); dire('À ouvrir dans l’onglet Aulos de Godot, bouton Ouvrir'); }; $('#om2').onclick = () => $('#fic').click();
 $('#sw').onclick = async e => { e.target.disabled = true; dire('Calcul du WAV… cela peut prendre une demi-minute'); try { const [b, n] = await rendreWav($('#lw').hidden ? 'boucle' : $('#qw').value); telecharger(b, n, b.type); dire(n + ' téléchargé'); } catch (x) { dire('Le calcul du WAV a échoué : ' + x.message); } boutons(); };
 async function ouvrir(f) { if (!f) return; try { const m = lireMidi(await f.arrayBuffer()); if (S.rec) stop(); remplacer(() => charger(m)); dire('Ouvert : ' + f.name); } catch (x) { dire(x instanceof RangeError ? 'Ce fichier MIDI est incomplet' : x.message); } }
 $('#fic').onchange = e => { ouvrir(e.target.files[0]); e.target.value = ''; };
@@ -1295,11 +1410,25 @@ for (const i of [1, 2, 3]) $('#og' + i).onclick = () => {
 
 /* ----- Bruitages ----- */
 let B, Bs, Bsrc;
-SFX.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c; b.style.background = SFX_COUL[i]; b.onclick = () => nouveau(c, true); $('#sfxb').append(b); });
+SFX.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c; b.style.background = SFX_COUL[i]; b.onclick = () => nouveau(c, true); if (c !== 'Marche') $('#sfxb').append(b); });
 for (const k in REGLAGES) { const [n, a, z, p] = REGLAGES[k], l = document.createElement('label'), r = document.createElement('input'); Object.assign(r, { type: 'range', min: a, max: z, step: p, id: 'r_' + k }); r.oninput = () => { B[k] = +r.value; }; r.onchange = () => { Bs = rendreBruit(B); jouerBruit(); }; l.append(n, r); $('#regl').append(l); }
-function nouveau(c, joue, b) { B = b ?? inventer(c); Bs = rendreBruit(B); for (const k in REGLAGES) $('#r_' + k).value = B[k]; $('#so').selectedIndex = B.onde; joue ? jouerBruit() : tracer(); }
-function jouerBruit() { audio(); Bsrc?.stop(); Bsrc = new AudioBufferSourceNode(ctx, { buffer: tampon(44100, Bs) }); Bsrc.connect(new GainNode(ctx, { gain: .7 })).connect(ctx.destination); Bsrc.start(); tracer(); }
-function tracer() { const c = $('#onde'), r = devicePixelRatio || 1, W = c.width = c.clientWidth * r, H = c.height = c.clientHeight * r, x = c.getContext('2d'), n = 360; x.fillStyle = SFX_COUL[SFX.indexOf(B.cat)]; for (let i = 0; i < n; i++) { let a = 0, b = 0; for (let k = Bs.length * i / n | 0, z = Bs.length * (i + 1) / n; k < z; k++) { a = Math.min(a, Bs[k]); b = Math.max(b, Bs[k]); } x.fillRect(12 * r + i * (W - 24 * r) / n, H / 2 - b * H * .48, (W - 24 * r) / n * .75, Math.max(r, (b - a) * H * .48)); } }
+function nouveau(c, joue, b) { B = b ?? inventer(c); Bs = rendreBruit(B); vue = [Bs, SFX_COUL[SFX.indexOf(B.cat)]]; for (const k in REGLAGES) $('#r_' + k).value = B[k]; $('#so').selectedIndex = B.onde; joue ? jouerBruit() : tracer(); }
+function jouerBruit() { audio(); Bsrc?.stop(); Bsrc = new AudioBufferSourceNode(ctx, { buffer: tampon(44100, Bs) }); Bsrc.connect(new GainNode(ctx, { gain: .7 })).connect(ctx.destination); Bsrc.start(); vue = [Bs, SFX_COUL[SFX.indexOf(B.cat)]]; tracer(); }
+let vue = null; // son affiché : [échantillons, couleur]
+function tracer() { if (!vue) return; const [Vs, coul] = vue, c = $('#onde'), r = devicePixelRatio || 1, W = c.width = c.clientWidth * r, H = c.height = c.clientHeight * r, x = c.getContext('2d'), n = 360; x.fillStyle = coul; for (let i = 0; i < n; i++) { let a = 0, b = 0; for (let k = Vs.length * i / n | 0, z = Vs.length * (i + 1) / n; k < z; k++) { a = Math.min(a, Vs[k]); b = Math.max(b, Vs[k]); } x.fillRect(12 * r + i * (W - 24 * r) / n, H / 2 - b * H * .48, (W - 24 * r) / n * .75, Math.max(r, (b - a) * H * .48)); } }
+for (const k in SOLS) $('#psol').append(new Option(SOLS[k], k)); for (const k in POIDS) $('#ppoids').append(new Option(POIDS[k][0], k)); $('#ppoids').value = 'moyen'; $('#pcad').value = 110;
+let grainePas = entier(1, 1e6), Q4;
+const reglagesPas = () => ({ sol: $('#psol').value, poids: $('#ppoids').value, premier: $('#ppied').value, cadence: +$('#pcad').value, graine: grainePas });
+function jouerPas() {
+  audio(); $('#pcadv').textContent = $('#pcad').value; Q4 = quatrePas(reglagesPas()); Bsrc?.stop(); const b = new AudioBuffer({ length: Q4.g.length, numberOfChannels: 2, sampleRate: 44100 }); b.copyToChannel(Q4.g, 0); b.copyToChannel(Q4.d, 1);
+  Bsrc = new AudioBufferSourceNode(ctx, { buffer: b }); Bsrc.connect(ctx.destination); Bsrc.start(); vue = [Q4.g.map((x, i) => (x + Q4.d[i]) * .7), SFX_COUL[0]]; tracer();
+}
+$('#pcadv').textContent = $('#pcad').value; $('#ppoids').addEventListener('change', e => { $('#pcad').value = POIDS[e.target.value][1].cad; });
+for (const s of ['#psol', '#ppoids', '#ppied', '#pcad']) $(s).addEventListener('change', jouerPas); $('#pcad').oninput = e => { $('#pcadv').textContent = e.target.value; };
+$('#pj').onclick = jouerPas; $('#pn').onclick = () => { grainePas = entier(1, 1e6); jouerPas(); };
+const nomPas = () => `pas_${$('#psol').value}_${$('#ppoids').value}`;
+$('#pd').onclick = () => { const q = quatrePas(reglagesPas()); telecharger(ecrireWav(44100, [q.g, q.d], true), nomPas() + '.wav', 'audio/wav'); dire('4 pas téléchargés, en stéréo'); };
+$('#pz').onclick = () => { const q = quatrePas(reglagesPas()); telecharger(ecrireZip(q.pas.map(([d, s], i) => [`${nomPas()}_${i + 1}_${d ? 'droite' : 'gauche'}.wav`, ecrireWav(44100, [s], false)])), nomPas() + '.zip', 'application/zip'); dire('4 fichiers séparés, en mono : un par pas'); };
 $('#sr').onclick = jouerBruit; $('#so').onchange = e => { B.onde = e.target.selectedIndex; Bs = rendreBruit(B); jouerBruit(); };
 $('#sn').onclick = () => { const b = { ...B }; for (const k of ['hauteur', 'traine', 'glisse']) b[k] = borne(b[k] * reel(.87, 1.13), REGLAGES[k][1], REGLAGES[k][2]); for (const k of ['bruit', 'richesse', 'grain', 'doux']) b[k] = borne(b[k] + reel(-.08, .08), 0, 1); nouveau(b.cat, true, b); };
 $('#sd').onclick = () => { telecharger(ecrireWav(44100, [Bs], false), B.cat.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase() + '.wav', 'audio/wav'); dire('Bruitage téléchargé'); };

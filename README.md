@@ -48,6 +48,7 @@ L'onglet **Composer** invente un morceau à partir d'une ambiance, d'un mode et 
 
 - La mesure suit le pied choisi : trois temps pour l'iambe, cinq pour le crétique, trois mesures par vers pour l'hexamètre.
 - Le morceau peut avoir une intro, un pont et une outro. L'intro se joue une fois, puis la boucle tourne sans coupure ; « Terminer le morceau » enchaîne l'outro.
+- La mélodie repose sur un motif d'une mesure, entendu deux fois de suite dès le début, puis repris tel quel, transposé ou légèrement orné, et ramené à la fin. Entre les reprises, des traits rapides montent, descendent ou font les deux. Il tourne autour d'une note-pôle : on l'amène, on la tient, on s'en éloigne, on y revient. « Autre mélodie » en invente une nouvelle sur le même accompagnement.
 - En WAV : la boucle seule, le morceau entier, ou trois fichiers séparés (intro, boucle, outro) pour un jeu.
 - « Mes blocs de rythme » reprend les blocs posés dans l'onglet Clavier.
 
@@ -55,3 +56,13 @@ Les pistes muettes ne sont pas exportées.
 
 Le MIDI contient les notes, pas les sons : un autre logiciel les jouera avec ses propres instruments.
 Pour garder les sons d'Aulos, par exemple dans Godot, utiliser le WAV : ses points de boucle sont reconnus à l'import.
+« Télécharger pour Godot » donne un fichier à ouvrir dans l'extension Aulos de Godot.
+
+## Bruitages
+
+- **Pas de marche** : sol dur, graviers ou terre ; personne légère, moyenne ou lourde. Quatre pas, gauche et droite en alternance, en un fichier ou séparés.
+- **Sons d'interface et d'action** : saut, sélection, validation, annulation, échec, réussite, pièce, choc.
+
+## Origine des sons
+
+Tous les sons sont calculés par la page (ondes, bruit filtré, cordes simulées, synthèse FM) : aucun enregistrement, aucune banque de sons, aucune bibliothèque extérieure. Aucune mélodie existante n'est enregistrée dans le programme.
