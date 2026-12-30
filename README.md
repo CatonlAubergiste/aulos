@@ -7,6 +7,8 @@ Tout tient dans `index.html`. Les sons sont calculés par la page : aucun échan
 
 Créé avec Claude Code Opus 5.6 le 28/12/2026
 
+Accès au site : https://catonlaubergiste.github.io/aulos/
+
 ## Jouer
 
 | | |
