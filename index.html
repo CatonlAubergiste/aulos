@@ -155,10 +155,10 @@ h2{font-size:17px;margin:6px 0 0;font-weight:600}
     </div>
     <p class="note" id="adesc"></p>
     <div class="rang">
-      <label>Intro <select id="ci"><option value="">Aucune</option><option value="rythme">Rythme seul</option><option value="instrument" selected>Instrument seul (expose le thème)</option></select></label>
+      <label>Intro <select id="ci"></select></label>
       <label>Boucle <select id="cn"></select></label>
-      <label>Pont <select id="cp"><option value="">Aucun</option><option value="1" selected>Avec un pont</option></select></label>
-      <label>Outro <select id="co"><option value="">Aucune</option><option value="rythme">Rythme seul</option><option value="instrument" selected>Instrument seul</option></select></label>
+      <label>Pont <select id="cp"></select></label>
+      <label>Outro <select id="co"></select></label>
       <label>Intro, pont et outro durent <select id="cl"><option value="2" selected>2 mesures</option><option value="4">4 mesures</option><option value="8">8 mesures</option></select></label>
     </div>
     <div class="rang">
@@ -594,6 +594,10 @@ function metreDesBlocs(R, mes) {
   return metreDepuis(t.map((s, i) => { const l = (t[i + 1] ?? R.len) - s; return { s, l: Math.min(l, 2), fort: l >= 1, longue: l >= 1 }; }), mes, Math.round(R.len / mes));
 }
 
+/** Qui joue dans l'intro, le pont ou l'outro : r rythme, b basse, m mélodie, a accompagnement. */
+const PARTIES = [['r', 'Rythme seul'], ['b', 'Basse seule'], ['m', 'Mélodie seule'], ['br', 'Basse et rythme'], ['bm', 'Basse et mélodie'], ['rm', 'Rythme et mélodie'], ['brm', 'Basse, rythme et mélodie'], ['bma', 'Tout sauf le rythme'], ['brma', 'Tout le monde']];
+const PONTS = [...PARTIES, ['vm', 'Virtuose, seul'], ['vbrm', 'Virtuose, avec basse et rythme']];
+const codePartie = x => ({ rythme: 'r', instrument: 'm', 1: 'brma', true: 'brma' })[x] ?? (x || '');
 /** Compose un morceau. o : { nom, gamme, ton, rythme, mesures, parties, intro, pont, outro, melodie, tempo, R, mes } */
 function composer(o) {
   const avant = alea; try { return composerAvec(o); } finally { alea = avant; }
@@ -605,7 +609,7 @@ function composerAvec(o) {
   const A = AMBIANCES[o.nom], gamme = o.gamme || un(A.ga), ton = o.ton ?? (alea() < .5 ? MODE[gamme][2] : entier(0, 11)), g = GAMMES[gamme], n = g.length, dec = ton > 6 ? ton - 12 : ton, tempo = o.tempo || entier(...A.te);
   const Q = g.includes(7) ? g.indexOf(7) : g.indexOf(6), rythme = o.rythme === 'auto' ? un(A.ry) : o.rythme, blocs = rythme === 'blocs', libre = !rythme;
   const M = blocs ? metreDesBlocs(o.R, o.mes) : libre ? { mes: 4, per: 1 } : metreDuPied(rythme), mes = M.mes;
-  const arr = x => Math.ceil(x / M.per) * M.per, N = arr(o.mesures), I = o.intro ? arr(o.parties) : 0, B = o.pont ? arr(o.parties) : 0, O = o.outro ? arr(o.parties) : 0;
+  const arr = x => Math.ceil(x / M.per) * M.per, N = arr(o.mesures), codes = { intro: codePartie(o.intro), pont: codePartie(o.pont), outro: codePartie(o.outro) }, I = codes.intro ? arr(o.parties) : 0, B = codes.pont ? arr(o.parties) : 0, O = codes.outro ? arr(o.parties) : 0;
   const deg = (inst, d) => INSTRUMENTS[inst].base + dec + 12 * Math.floor(d / n) + g[(d % n + n) % n];
   // Une phrase dure `bl` mesures. Le thème = Q (question, qui reste en suspens) + R (réponse, qui se pose) ; les deux ont la même tête.
   // B : la tête du thème reprise plus haut ou plus bas, on s'éloigne. « ~ » : reprise légèrement variée.
@@ -644,7 +648,7 @@ function composerAvec(o) {
       const [pl, pb] = A.pc, r = [], z = m * mes, dernier = sec === 'outro' ? z - mes : z;
       const plan = libre ? [[0, un([2, 3]), 0, .95], [pl === 0 ? 1 : pl, e === 2 ? 7 : 5, entier(0, 3), .7], [pb, 4, 2, .5]] : null;
       for (let i = 0; i < m; i++) {
-        const maigre = sec === 'intro' && i < m / 2 || sec === 'pont' && i < m / 2, a = i * mes; // entrée progressive, pont allégé
+        const maigre = sec === 'pont' && codes.pont === 'brma' && i < m / 2, a = i * mes; // pont allégé quand tout le monde joue
         if (libre) for (const [p, k, d, f] of plan) { if (maigre && p === pb) continue; for (let s = 0; s < 16; s++) if ((s + d) * k % 16 < k) r.push([a + s / 4, p, .2, f * (s % 4 ? .78 : 1)]); }
         else for (const x of M.syl(i)) { if (maigre && !x.fort) continue; r.push([a + x.s, x.longue ? pl : pb, .2, x.fort ? 1 : x.longue ? .78 : .6]); }
         if (e && !maigre && i % M.per === 0 && pl !== 0) r.push([a, 0, .2, .9]); // appui grave au début de chaque période
@@ -667,8 +671,9 @@ function composerAvec(o) {
     const quarte = g.indexOf(5) < 0 ? Q : g.indexOf(5); pole = { tonique: n, quinte: Q, quarte }[o.pole] ?? un([Q, n, n]);
     cote = un([1, 1, -1]); ecart = pole > n ? un([2, -2]) : un([2, 3, 2, -2]); pole2 = pole + un([2, 3, -2].filter(x => x !== ecart));
   }
-  // Têtes de thème : degrés autour du pôle (0) avant de s'y poser. Peu de notes, un dessin net, vite reconnu.
-  const TETES = [[[]], [[-2], [-1], [1], [2]], [[-2, -1], [0, 1], [2, 1], [-1, 1], [0, 2], [-3, -1]], [[0, 0, 1], [-1, 0, 1], [0, 2, 1], [2, 1, 1], [0, 1, -1], [-2, -2, -1]], [[0, 0, 2, 1], [0, 1, 0, -1], [-2, -1, 0, 1], [2, 1, 2, 1], [0, 0, 1, 1]]];
+  // Dessins du motif, en degrés autour du pôle (0) avant de s'y poser : arrivée par le grave, ou par l'aigu.
+  const TETES = { bas: [[[]], [[-2], [-1], [-3]], [[-2, -1], [-3, -1], [-3, -2], [-4, -2]], [[-3, -2, -1], [-4, -3, -1], [-2, -2, -1], [-1, -2, -1], [-3, -1, -2]], [[-4, -3, -2, -1], [-3, -2, -3, -1], [-2, -1, -2, -1], [-3, -3, -2, -1], [-4, -2, -3, -1]]],
+    haut: [[[]], [[1], [2]], [[2, 1], [3, 1], [0, 2], [0, 1]], [[3, 2, 1], [0, 2, 1], [2, 1, 1], [0, 0, 1], [2, 3, 1]], [[4, 3, 2, 1], [0, 0, 2, 1], [2, 1, 2, 1], [0, 1, 2, 1], [3, 2, 3, 1]]] };
   /** Notes de liaison entre deux étapes : on arrive sur la cible par le degré voisin ; s'il reste du temps, on brode autour du départ. */
   function relier(a, b, c, s) {
     if (c <= 0) return [];
@@ -683,7 +688,9 @@ function composerAvec(o) {
     const pose = pres(T.length > 1 ? T.slice(1) : T); let av = T.filter(x => x.s < pose.s - 1e-6); const max = [2, 3, 4][e];
     while (av.length > max) { const f = av.findLastIndex((x, i) => i && !x.fort); av.splice(f > 0 ? f : av.length - 1, 1); }
     const reste = mes - pose.s, echo = e && reste >= 2.5 ? T.find(x => x.s >= pose.s + 1.4 && (x.fort || x.longue) && mes - x.s >= .9) : null; // longue mesure : on redit le pôle au lieu de l'étirer
-    return { av, pose, echo, dessin: un(TETES[av.length]) };
+    const dessin = un(TETES[o.sens || (alea() < .5 ? 'bas' : 'haut')][av.length].filter(d => pole + Math.min(0, ...d) >= 0)), creux = Math.min(0, ...dessin);
+    if (pole + ecart + creux < 0) ecart = 2; if (pole2 + creux < 0) pole2 = pole + 3; // le motif transposé reste dans le registre
+    return { av, pose, echo, dessin };
   }
   /** Phrase : une mesure par motif. Q : motif, motif. R : motif, conclusion. B, P : le motif sur une autre note. « ~ » : la reprise est légèrement ornée. */
   /** Mesures d'une phrase : m = motif, o = motif orné, t = trait rapide, c = conclusion posée. */
@@ -736,22 +743,38 @@ function composerAvec(o) {
     return r;
   }
 
+  /** Pont virtuose : rien que des notes rapides, en montées et descentes, qui ramènent tout près du pôle. */
+  function virtuose(m, inst) {
+    alea = hMel; if (pole === undefined) preparerMelodie();
+    const pas = tempo > 132 || (INSTRUMENTS[inst].att || 0) > .1 ? .5 : .25, nn = Math.round((m * mes - 1) / pas), v = [], but = pole + un([1, -1]);
+    // On construit à reculons depuis l'arrivée : la dernière descente (ou montée) tombe ainsi juste.
+    let d = but, sens = but > pole ? 1 : -1;
+    while (v.length < nn) {
+      const place = sens > 0 ? 14 - d : d; if (place < 3) { sens = -sens; continue; }
+      const esc = place >= 5 && alea() < .35, l = Math.min(place, un([4, 5, 6, 7, 8])), seg = esc ? Array.from({ length: Math.min(9, (l - 2) * 3) }, (_, i) => i).map(i => 1 + Math.floor(i / 3) + i % 3) : Array.from({ length: l }, (_, i) => i + 1);
+      for (const x of seg) v.push(d + sens * x); d = v.at(-1); sens = -sens;
+    }
+    const r = v.slice(0, nn).reverse().map((x, i) => { const t = i * pas; return [t, x, pas, t % mes === 0 ? .92 : t % 1 === 0 ? .8 : .66]; });
+    r.push([m * mes - 1, but, .75, .92]); alea = hAcc; return r;
+  }
+
   const cou = A.co.filter(c => (o.melodie || c[1] !== 'melodie') && !(blocs && c[0] === 'Percussions'));
   const chant = cou.find(c => c[1] === 'melodie') || cou.find(c => c[1] === 'arpege') || cou.find(c => !['nature', 'percu', 'gong'].includes(c[1]));
   const pistes = cou.map(c => {
     const [inst, role, e, vol] = c, per = role === 'percu' || role === 'gong', type = per ? 'percu' : role === 'nature' ? 'nature' : 'melodie';
     const conv = (l, t0 = 0) => l.map(([t, d, l, v, th]) => ({ ...(th ? { th: 1 } : {}), t: t0 + t, d: per ? .2 : l * .96, v, m: per ? d : deg(inst, d) })), faire = (sec, m) => { if (role !== 'melodie') return roles[role](sec, m, e); alea = hMel; if (pole === undefined) preparerMelodie(); try { return roles.melodie(sec, m, e); } finally { alea = hAcc; } };
     const p = { inst, nom: inst, type, len: (N + B) * mes, vol: role === 'melodie' ? Math.min(1, vol * 1.15) : vol, muet: false, solo: false, notes: [] }; if (type === 'nature') return p;
-    p.notes = conv(faire('boucle', N)); if (B) p.notes.push(...conv(faire('pont', B), N * mes));
-    const joue = k => k === 'rythme' ? per : c === chant;
+    const groupe = per ? 'r' : role === 'melodie' ? 'm' : role === 'arpege' ? 'a' : 'b', joue = k => codes[k].includes(groupe) || c === chant && codes[k].includes('m'); // sans mélodie, un autre instrument tient ce rôle
+    p.notes = conv(faire('boucle', N)); if (B && joue('pont')) p.notes.push(...conv(c === chant && codes.pont[0] === 'v' ? virtuose(B, inst) : faire('pont', B), N * mes));
     if (role === 'melodie') { p.melodie = true; p.pole = deg(inst, pole); }
-    if (I && joue(o.intro)) p.intro = conv(faire('intro', I)); if (O && joue(o.outro)) p.outro = conv(faire('outro', O));
-    if (O && role === 'arpege' && c === chant && o.outro === 'instrument') { const f = (O - 1) * mes; p.outro = p.outro.filter(x => x.t < f - 1e-6).concat(conv([[f, 0, mes, .9], [f + .12, Q, mes, .8], [f + .24, n, mes, .8]])); }
+    if (I && joue('intro')) p.intro = conv(faire('intro', I)); if (O && joue('outro')) p.outro = conv(faire('outro', O));
+    if (p.outro && (role === 'basse' || role === 'bourdon')) { const f = (O - 1) * mes; p.outro = p.outro.filter(x => x.t < f - 1e-6).concat(conv(role === 'basse' ? [[f, 0, mes, .9]] : [[f, 0, mes, .85], [f, Q, mes, .5]])); } // la basse se pose sur la tonique
+    if (p.outro && role === 'arpege') { const f = (O - 1) * mes; p.outro = p.outro.filter(x => x.t < f - 1e-6).concat(conv([[f, 0, mes, .9], [f + .12, Q, mes, .8], [f + .24, n, mes, .8]])); }
     return p;
   });
   if (blocs) for (const [i, notes] of o.R.notes.entries()) if (notes.length) {
     const jouer = Z => { const r = []; for (let a = 0; a < Z; a += o.R.len) for (const x of notes) if (a + x.t < Z - 1e-6) r.push({ ...x, t: a + x.t }); return r; };
-    pistes.push({ inst: 'Percussions', nom: 'Rythme, ligne ' + (i + 1), type: 'percu', rythme: { ligne: i + 1 }, len: o.R.len, vol: 1, muet: false, solo: false, notes, ...(I && o.intro === 'rythme' ? { intro: jouer(I * mes) } : {}), ...(O && o.outro === 'rythme' ? { outro: [...jouer((O - 1) * mes), { t: (O - 1) * mes, d: .2, m: 0, v: 1 }] } : {}) });
+    pistes.push({ inst: 'Percussions', nom: 'Rythme, ligne ' + (i + 1), type: 'percu', rythme: { ligne: i + 1 }, len: o.R.len, vol: 1, muet: false, solo: false, notes, ...(B && !codes.pont.includes('r') ? { pause: [N * mes, (N + B) * mes] } : {}), ...(I && codes.intro.includes('r') ? { intro: jouer(I * mes) } : {}), ...(O && codes.outro.includes('r') ? { outro: [...jouer((O - 1) * mes), { t: (O - 1) * mes, d: .2, m: 0, v: 1 }] } : {}) });
   }
   return { tempo, reverb: A.rev, gamme, ton, mes, mix: 2, pistes, forme: { intro: I * mes, boucle: (N + B) * mes, pont: B * mes, outro: O * mes, nom: o.nom, rythme: blocs ? 'mes blocs' : rythme || 'rythme libre', o: { ...o, R: null } } };
 }
@@ -934,7 +957,7 @@ const cycle = () => { const l = P.pistes.filter(p => p.type !== 'nature').map(p 
 function* fenetre(p, a, b, C) {
   for (let c = Math.max(0, Math.floor(a / C)); c * C < b; c++) for (let k = 0; k * p.len < C; k++) {
     const o = c * C + k * p.len; if (o >= b) break; if (o + p.len <= a) continue;
-    for (const n of p.notes) { const x = o + n.t; if (x >= a && x < b && k * p.len + n.t < C) yield [x, n]; }
+    for (const n of p.notes) { const x = o + n.t; if (x >= a && x < b && k * p.len + n.t < C && !(p.pause && (k * p.len + n.t) % p.pause[1] >= p.pause[0] - 1e-6)) yield [x, n]; }
   }
 }
 const C_ = () => S.rec && !S.rec.len ? 1e6 : cycle();
@@ -1316,6 +1339,7 @@ async function rendreWav(quoi = 'boucle') {
 
 /* ----- Onglet Composer ----- */
 remplirGroupes($('#cg'), MODES, (k, m) => m[0]); NOTES.forEach((n, i) => $('#ct').append(new Option(n, i)));
+for (const [s, v] of [['#ci', 'm'], ['#cp', 'brma'], ['#co', 'm']]) { $(s).append(new Option(s === '#cp' ? 'Aucun' : 'Aucune', '')); for (const [k, t] of s === '#cp' ? PONTS : PARTIES) $(s).append(new Option(t, k)); $(s).value = v; }
 remplirGroupes($('#cr'), { 'Pieds': PIEDS['Pieds'], 'Vers entiers': PIEDS['Vers entiers'] }, k => k);
 for (const m of [2, 3, 4, 6, 8, 12, 16]) $('#cn').append(new Option(mesures(m), m)); $('#cn').value = 8;
 /** Une valeur qui change de sens selon le mètre : on arrondit à des vers complets et on l'annonce. */
@@ -1328,17 +1352,19 @@ function majBlocsCompo() { const s = $('#cr'), o = [...s.options].find(x => x.va
 for (const s of ['#amb', '#cg', '#ct', '#cr', '#ci', '#cn', '#cp', '#co', '#cl']) $(s).addEventListener('change', e => { if (s === '#cg' && e.target.value) $('#ct').value = MODE[e.target.value][2]; expliquer(); e.target.blur(); });
 $('#comp').onclick = () => {
   const g = $('#cg').value, blocs = $('#cr').value === 'blocs';
-  const c = composer({ nom: $('#amb').value, gamme: g, ton: g && $('#ct').value !== '' ? +$('#ct').value : null, rythme: $('#cr').value, mesures: +$('#cn').value, parties: +$('#cl').value, intro: $('#ci').value, pont: $('#cp').value, outro: $('#co').value, melodie: $('#mel').checked, tempo: $('#ctempo').checked ? P.tempo : 0, R, mes: P.mes, pole: $('#cpo').value, graine: Math.random() * 2 ** 31 | 0, grM: Math.random() * 2 ** 31 | 0 });
+  const c = composer({ nom: $('#amb').value, gamme: g, ton: g && $('#ct').value !== '' ? +$('#ct').value : null, rythme: $('#cr').value, mesures: +$('#cn').value, parties: +$('#cl').value, intro: $('#ci').value, pont: $('#cp').value, outro: $('#co').value, melodie: $('#mel').checked, tempo: $('#ctempo').checked ? P.tempo : 0, R, mes: P.mes, pole: $('#cpo').value, graine: Math.random() * 2 ** 31 | 0, grM: Math.random() * 2 ** 31 | 0, sens: sens() });
   if (S.lecture) stop(); memoriser(); P.fixe = false; charger({ ...c, fixe: !!g, blocs: blocs ? P.blocs : [[], []] }); demarrer(0);
   dire(`${$('#amb').value} : ${NOTES[P.ton]}, ${MODE[P.gamme][0].toLowerCase()}, ${P.forme.rythme.toLowerCase()}`);
 };
 $('#mel').onchange = () => { $('#lpo').hidden = !$('#mel').checked; }; $('#cpo').onchange = e => e.target.blur();
 $('#autre').onclick = () => {
   const p = P.pistes.find(x => x.melodie), o = P.forme?.o; if (!p || !o) return;
-  const q = composer({ ...o, R, pole: $('#cpo').value, grM: Math.random() * 2 ** 31 | 0 }).pistes.find(x => x.melodie); memoriser();
+  const q = composer({ ...o, R, pole: $('#cpo').value, grM: Math.random() * 2 ** 31 | 0, sens: sens() }).pistes.find(x => x.melodie); memoriser();
   Object.assign(p, { notes: q.notes, intro: q.intro, outro: q.outro, pole: q.pole }); afficherPistes(); noterForme(); boutons(); dire('Nouvelle mélodie, même accompagnement');
 };
 $('#fin').onclick = terminer;
+let dernierSens = Math.random() < .5 ? 'bas' : 'haut';
+const sens = () => dernierSens = dernierSens === 'bas' ? 'haut' : 'bas'; // une fois sur deux, le motif arrive par le grave
 const pc = $('#partition'), pcx = pc.getContext('2d'); let fond = null, cleFond = '';
 function dessinerPartition() {
   const W = pc.clientWidth, r = devicePixelRatio || 1, petit = W < 640, l = P.pistes.filter(p => p.type !== 'nature'), HL = 46, H = l.length ? 30 + l.length * HL + 6 : 90, G = petit ? 8 : 150;

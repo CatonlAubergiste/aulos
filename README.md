@@ -47,7 +47,7 @@ La durée se choisit en mesures (jusqu'à 18) ou en tours complets du rythme ant
 L'onglet **Composer** invente un morceau à partir d'une ambiance, d'un mode et d'un rythme antique.
 
 - La mesure suit le pied choisi : trois temps pour l'iambe, cinq pour le crétique, trois mesures par vers pour l'hexamètre.
-- Le morceau peut avoir une intro, un pont et une outro. L'intro se joue une fois, puis la boucle tourne sans coupure ; « Terminer le morceau » enchaîne l'outro.
+- Le morceau peut avoir une intro, un pont et une outro. Pour chacun, on choisit qui joue : rythme, basse, mélodie, ou leurs combinaisons. Le pont peut aussi être virtuose, tout en notes rapides. L'intro se joue une fois, puis la boucle tourne sans coupure ; « Terminer le morceau » enchaîne l'outro.
 - La mélodie repose sur un motif d'une mesure, entendu deux fois de suite dès le début, puis repris tel quel, transposé ou légèrement orné, et ramené à la fin. Entre les reprises, des traits rapides montent, descendent ou font les deux. Il tourne autour d'une note-pôle : on l'amène, on la tient, on s'en éloigne, on y revient. « Autre mélodie » en invente une nouvelle sur le même accompagnement.
 - En WAV : la boucle seule, le morceau entier, ou trois fichiers séparés (intro, boucle, outro) pour un jeu.
 - « Mes blocs de rythme » reprend les blocs posés dans l'onglet Clavier.
